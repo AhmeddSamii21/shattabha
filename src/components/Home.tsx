@@ -24,7 +24,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     onNavigate(`/designers?${params.toString()}`);
   };
 
-  const featuredDesigners = DESIGNERS.slice(0, 4);
+  const featuredDesigners = DESIGNERS.sort((a, b) => b.rating - a.rating).slice(0, 4);
 
   const styleCards = [
     { name: 'مودERN', desc: 'خطوط نظيفة ومريحة، ألوان هادئة وعملية', icon: 'modern' },
@@ -32,10 +32,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     { name: 'نيوكلاسيك', desc: 'مزيج مثالي يجمع عراقة الكلاسيك وعصرية المودERN', icon: 'neoclassic' },
     { name: 'بHou', desc: 'ألوان حيوية، نباتات منزلية وديكورات فنانة', icon: 'boho' },
     { name: 'مينيمال', desc: 'البساطة المطلقة، فراغات واسعة وأثاث قليل', icon: 'minimal' },
-    { name: 'سكandinavi', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'scandinavian' },
+    { name: 'سكandinav', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'scandinavian' },
   ];
 
-  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'التجمع الخامس', 'الشيخ زايد', 'مدينة نصر', 'المعادي'];
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'شيخ زايد', 'مدينة نصر', 'مصر nueva'];
 
   return (
     <div className="home-page">

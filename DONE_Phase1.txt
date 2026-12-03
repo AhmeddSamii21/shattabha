@@ -1,14 +1,4 @@
-DONE Phase 1 fix
-
-Commit: 53b47c6
-Build: passes with 0 errors (npm run build)
+DONE data fix
+Commit: 7301ce2
+Build: passed (0 errors)
 Live URL: https://ahmeddsamii21.github.io/shattabha/
-
-Summary of fixes:
-1. App.tsx: Fixed route parsing - #/ now renders Home page separately from #/designers
-2. data/designers.ts: Fixed designer data - deterministic cities, prices 900-2500, exactly 2 designers with Modern style, Boho spelling "בHou" instead of "בוהימי"
-3. RoomIllustration.tsx: Added 'בHou' SVG case for Boho style
-4. index.css: Comprehensive plain CSS styling - header, hero, stats, cards, modals, footer, tag separators (•), SVG sizing (80x80)
-5. DesignersList.tsx: Added rating filter (4.0/4.5/4.7/4.9+), fixed price filter strict <, tag separators
-6. Footer.tsx: Removed DEMO badge and duplicate title (now appear only in header)
-7. Filters verified: Modern→2, Alexandria→1, less 1500→3, rating 4.9+→1, search למוטעיתי→1

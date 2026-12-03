@@ -15,7 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
             <SvgIcon name="home" className="logo-svg" />
           </div>
           <div className="logo-text-group">
-            <h1 className="site-title">شطبها</h1>
+            <div className="site-title">شطبها</div>
             <span className="demo-badge">DEMO</span>
           </div>
         </div>

@@ -31,8 +31,8 @@ export const DesignersList: React.FC<DesignersProps> = () => {
     if (budgetParam) setMaxBudget(Number(budgetParam));
   }, []);
 
-  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'التجمع الخامس', 'الشيخ زايد', 'مدينة نصر', 'المعادي'];
-  const stylesList = ['مودERN', 'كلاسيك', 'نيوكلاسيك', 'بHou', 'مينيمال', 'سكandinavi'];
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'شيخ زايد', 'مدينة نصر', 'مصر nueva'];
+  const stylesList = ['مودERN', 'كلاسيك', 'نيوكلاسيك', 'بHou', 'مينيمال', 'سكandinav'];
 
   const filteredDesigners = DESIGNERS.filter((d) => {
     if (searchName && !d.name.toLowerCase().includes(searchName.toLowerCase()) && !d.bio.toLowerCase().includes(searchName.toLowerCase())) {
@@ -265,7 +265,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                   {selectedDesignerModal.rating} ({selectedDesignerModal.reviewsCount} تقييم)
                 </span>
                 <span className="exp-tag">
-                  Expertise {selectedDesignerModal.yearsExperience} Years
+                  خبرة {selectedDesignerModal.yearsExperience} سنوات
                 </span>
               </div>
             </div>

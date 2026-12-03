@@ -19,7 +19,7 @@ export const DESIGNERS: Designer[] = [
     name: 'استوديو بيتك',
     city: 'القاهرة',
     cityKey: 'Cairo',
-    styles: ['مودERN', 'مينيمال', 'سكandinavi'],
+    styles: ['مودERN', 'مينيمال', 'سكandinav'],
     rating: 4.8,
     reviewsCount: 128,
     yearsExperience: 8,
@@ -61,7 +61,7 @@ export const DESIGNERS: Designer[] = [
     name: 'أركان للتشطيب والديكور',
     city: 'القاهرة',
     cityKey: 'Cairo',
-    styles: ['بHou', 'مينيمال', 'سكandinavi'],
+    styles: ['بHou', 'مينيمال', 'سكandinav'],
     rating: 4.5,
     reviewsCount: 84,
     yearsExperience: 7,
@@ -75,21 +75,21 @@ export const DESIGNERS: Designer[] = [
     name: 'سكن ستوديو',
     city: 'القاهرة الجديدة',
     cityKey: 'New Cairo',
-    styles: ['سكandinavi', 'مينيمال'],
+    styles: ['سكandinav', 'مينيمال'],
     rating: 4.9,
     reviewsCount: 76,
     yearsExperience: 6,
     pricePerSqm: 2200,
     services: ['تصميم شقق الساحل والشقق السكنية', 'حلول ذكية للمساحات الصغيرة', 'تنسيق الديكور الإسكندنافي', 'توريد وتركيب الأثاث'],
-    areas: ['سموحة', 'سيدي بشر', 'كفر عبده', 'العامري'],
-    bio: 'نؤمن أن البساطة هي عنوان الأناقة؛ نصمم مساحات مريحة ومضيئة تمنحك شعوراً بالاتساع والهدوء.'
+    areas: ['الرحاب', 'الحصة', 'مصر nuova', 'برواش'],
+    bio: 'نؤمن أن البساطة هو عنوان الأناقة؛ نصمم مساحات مريحة ومضيئة تمنحك شعوراً بالاتساع والهدوء.'
   },
   {
     id: '6',
     name: 'فن البيت',
     city: 'شيخ زايد',
     cityKey: 'Sheikh Zayed',
-    styles: ['نيوكلاچيك', 'بHou', 'مينيمال'],
+    styles: ['نيوكلاسيك', 'بHou', 'مينيمال'],
     rating: 4.7,
     reviewsCount: 62,
     yearsExperience: 5,
@@ -123,7 +123,7 @@ export const DESIGNERS: Designer[] = [
     yearsExperience: 11,
     pricePerSqm: 1300,
     services: ['تشطيب فيلات ودوبلكس', 'أعمال إنشائية خشبية', 'إضاءة ذكية', 'صيانة خمس سنوات على التشطيب'],
-    areas: ['الرحاب', 'الحصة', 'مصر الجديدة', 'برواش'],
+    areas: ['الرحاب', 'الحصة', 'مصر nuova', 'برواش'],
     bio: 'المنزل الأمثل لرحلة تشطيب آمنة ومريحة، مع وعود حقيقية ومتابعة دقيقة لكل تفاصيل التنفيذ.'
   }
 ];
@@ -134,5 +134,5 @@ export const STYLE_ICONS: Record<string, string> = {
   'نيوكلاسيك': 'neoclassic',
   'بHou': 'boho',
   'مينيمال': 'minimal',
-  'سكandinavi': 'scandinavian'
+  'سكandinav': 'scandinavian'
 };
