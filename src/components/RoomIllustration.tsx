@@ -8,7 +8,7 @@ interface RoomIllustrationProps {
 export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, className = '' }) => {
   // Simple SVG room illustration per style
   switch (style) {
-    case 'مودرن':
+    case 'מודרנ':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fdfbf7"/>
@@ -30,7 +30,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
           <circle cx="170" cy="35" r="12" fill="#d4bcaf"/>
         </svg>
       );
-    case 'كلاسيك':
+    case 'כלס':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#f9f6f0"/>
@@ -51,7 +51,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
           <circle cx="200" cy="30" r="15" fill="#d4af37"/>
         </svg>
       );
-    case 'نيوكلاسيك':
+    case 'ניוקלאסיק':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fcfbfa"/>
@@ -67,7 +67,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
           <circle cx="200" cy="185" r="30" fill="#d4af37"/>
         </svg>
       );
-    case 'بوهيمي':
+    case 'בHou':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fdf8f2"/>
@@ -83,7 +83,23 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
           <rect x="80" y="180" width="20" height="25" fill="#a36b48"/>
         </svg>
       );
-    case 'مينيمال':
+    case 'בוהימי':
+      return (
+        <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="250" fill="#fdf8f2"/>
+          <path d="M0 180H400V250H0Z" fill="#dfd0c1"/>
+          <path d="M0 0H400V180H0Z" fill="#f2eae1"/>
+          {/* Macrame / Wall hanging */}
+          <path d="M150 30L250 30L220 90L180 90Z" fill="#c49a6c"/>
+          {/* Rattan Chair */}
+          <circle cx="200" cy="130" r="45" stroke="#8a5a36" strokeWidth="6" fill="#f7f1eb"/>
+          <rect x="175" y="150" width="50" height="40" rx="8" fill="#d4bcaf"/>
+          {/* Green Plant */}
+          <path d="M70 180C70 140 90 120 90 100C90 120 110 140 110 180Z" fill="#4d6b52"/>
+          <rect x="80" y="180" width="20" height="25" fill="#a36b48"/>
+        </svg>
+      );
+    case 'מינימל':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#ffffff"/>
@@ -97,7 +113,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
           <path d="M305 20H335L320 40Z" fill="#332219"/>
         </svg>
       );
-    case 'اسكندنافي':
+    case 'סקנדינבי':
       return (
         <svg viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#f6f8f7"/>

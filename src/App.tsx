@@ -15,7 +15,8 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
     const checkRoute = () => {
       const hash = window.location.hash;
       let route = hash.startsWith('#/') ? hash : hash.startsWith('#') ? hash : '/';
-      if (!route.startsWith('#/')) route = '/' + route;
+      // Normalize #/ to / so Home page renders correctly
+      if (route === '#/') route = '/';
       setCurrentRoute(route);
     };
     checkRoute();

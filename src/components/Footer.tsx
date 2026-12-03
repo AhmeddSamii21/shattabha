@@ -5,10 +5,6 @@ export const Footer: React.FC = () => {
     <footer className="site-footer">
       <div className="container footer-content">
         <div className="footer-col">
-          <div className="footer-logo">
-            <h3>شطبها</h3>
-            <span className="demo-badge">DEMO</span>
-          </div>
           <p className="footer-desc">
             منصتك الأولى لاختيار أفضل مصممي الديكور وشركات التشطيب في مصر. شطب بيتك على ذوقك وبأفضل الأسعار.
           </p>

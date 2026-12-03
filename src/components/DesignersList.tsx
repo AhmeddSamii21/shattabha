@@ -16,6 +16,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
   const [selectedStyle, setSelectedStyle] = useState('');
   const [maxBudget, setMaxBudget] = useState(3000);
   const [sortBy, setSortBy] = useState('rating');
+  const [selectedMinRating, setSelectedMinRating] = useState('');
   const [selectedDesignerModal, setSelectedDesignerModal] = useState<Designer | null>(null);
 
   // Parse URL search params on mount
@@ -43,7 +44,10 @@ export const DesignersList: React.FC<DesignersProps> = () => {
     if (selectedStyle && !d.styles.includes(selectedStyle as any)) {
       return false;
     }
-    if (d.pricePerSqm > maxBudget) {
+    if (d.pricePerSqm >= maxBudget) {
+      return false;
+    }
+    if (selectedMinRating && d.rating < Number(selectedMinRating.replace('+', ''))) {
       return false;
     }
     return true;
@@ -61,6 +65,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
     setSelectedStyle('');
     setMaxBudget(3000);
     setSortBy('rating');
+    setSelectedMinRating('');
   };
 
   return (
@@ -153,6 +158,21 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                 <option value="price-asc">الأقل سعراً للمتر</option>
                 <option value="price-desc">الأعلى سعراً للمتر</option>
                 <option value="experience">الأكثر خبرة</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>الحد الأدنى للتقييم</label>
+              <select 
+                value={selectedMinRating} 
+                onChange={(e) => setSelectedMinRating(e.target.value)}
+                className="filter-select"
+              >
+                <option value="">كل التقييمات</option>
+                <option value="4.0">4.0+</option>
+                <option value="4.5">4.5+</option>
+                <option value="4.7">4.7+</option>
+                <option value="4.9+">4.9+</option>
               </select>
             </div>
           </aside>
