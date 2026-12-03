@@ -27,12 +27,12 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const featuredDesigners = DESIGNERS.slice(0, 4);
 
   const styleCards = [
-    { name: 'مودرن', desc: 'خطوط نظيفة ومريحة، ألوان هادئة وعملية', icon: 'modern' },
+    { name: 'مودERN', desc: 'خطوط نظيفة ومريحة، ألوان هادئة وعملية', icon: 'modern' },
     { name: 'كلاسيك', desc: 'فخامة الأعمدة والزخارف والأخشاب الغنية', icon: 'classic' },
-    { name: 'نيوكلاسيك', desc: 'مزيج مثالي يجمع عراقة الكلاسيك وعصرية المودرن', icon: 'neoclassic' },
-    { name: 'بوهيمي', desc: 'ألوان حيوية، نباتات منزلية وديكورات فنانة', icon: 'boho' },
+    { name: 'نيوكلاسيك', desc: 'مزيج مثالي يجمع عراقة الكلاسيك وعصرية المودERN', icon: 'neoclassic' },
+    { name: 'بHou', desc: 'ألوان حيوية، نباتات منزلية وديكورات فنانة', icon: 'boho' },
     { name: 'مينيمال', desc: 'البساطة المطلقة، فراغات واسعة وأثاث قليل', icon: 'minimal' },
-    { name: 'اسكندنافي', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'scandinavian' },
+    { name: 'سكandinavi', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'scandinavian' },
   ];
 
   const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'التجمع الخامس', 'الشيخ زايد', 'مدينة نصر', 'المعادي'];
@@ -89,7 +89,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <div className="hero-illustration">
             <div className="hero-room-card">
-              <RoomIllustration style="مودرن" className="hero-room-svg" />
+              <RoomIllustration style="مودERN" className="hero-room-svg" />
               <div className="hero-floating-badge">
                 <SvgIcon name="shield" className="badge-svg" />
                 <span>مهندسون معتمدون ومضمونون</span>

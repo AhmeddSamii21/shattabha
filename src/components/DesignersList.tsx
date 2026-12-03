@@ -32,7 +32,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
   }, []);
 
   const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'التجمع الخامس', 'الشيخ زايد', 'مدينة نصر', 'المعادي'];
-  const stylesList = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهيمي', 'مينيمال', 'اسكندنافي'];
+  const stylesList = ['مودERN', 'كلاسيك', 'نيوكلاسيك', 'بHou', 'مينيمال', 'سكandinavi'];
 
   const filteredDesigners = DESIGNERS.filter((d) => {
     if (searchName && !d.name.toLowerCase().includes(searchName.toLowerCase()) && !d.bio.toLowerCase().includes(searchName.toLowerCase())) {
@@ -188,7 +188,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                 <div className="empty-icon-wrap">
                   <SvgIcon name="search" className="empty-svg" />
                 </div>
-                <h3>عذراً، لم نجد نتائج تطابق بحثك</h3>
+                <h3>عذراً، لم يجد نتائج تطابق بحثك</h3>
                 <p>جرب تغيير معايير التصفية، توسيع نطاق السعر، أو اختيار مدينة وطراز آخر.</p>
                 <button className="btn btn-primary" onClick={resetFilters}>
                   إعادة ضبط الفلاتر وعرض الكل
@@ -265,7 +265,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                   {selectedDesignerModal.rating} ({selectedDesignerModal.reviewsCount} تقييم)
                 </span>
                 <span className="exp-tag">
-                  خبرة {selectedDesignerModal.yearsExperience} سنوات
+                  Expertise {selectedDesignerModal.yearsExperience} Years
                 </span>
               </div>
             </div>
