@@ -42,11 +42,16 @@ export const DesignersList: React.FC = () => {
   const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
   const stylesList = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهو', 'مينيمال', 'سكاندينافي'];
 
+  const normalizeStyle = (s: string) => {
+    const v = s.trim();
+    const map: Record<string, string> = { 'مودERN': 'مودرن', 'سكandinavi': 'سكاندينافي', 'بHou': 'بوهو' };
+    return map[v] || v;
+  };
   const filteredDesigners = DESIGNERS.filter((d) => {
     const q = searchName.trim().toLowerCase();
     if (q && !d.name.toLowerCase().includes(q) && !d.bio.toLowerCase().includes(q)) return false;
     if (selectedCity && d.city.trim() !== selectedCity.trim()) return false;
-    if (selectedStyle && !d.styles.map((s) => s.trim()).includes(selectedStyle.trim())) return false;
+    if (selectedStyle && !d.styles.map((s) => normalizeStyle(s)).includes(selectedStyle.trim())) return false;
     if (d.pricePerSqm >= maxBudget) return false;
     if (selectedMinRating) {
       const minR = Number(selectedMinRating.replace('+', ''));
@@ -158,7 +163,7 @@ export const DesignersList: React.FC = () => {
                         <div className="rating-badge"><SvgIcon name="star" className="star-icon" /><span>{designer.rating}</span><span className="reviews-count">({designer.reviewsCount})</span></div>
                       </div>
                       <p className="designer-bio-snippet">{designer.bio}</p>
-                      <div className="designer-styles-tags">{designer.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div>
+                      <div className="designer-styles-tags">{designer.styles.map((st) => { const label=normalizeStyle(st); return <span key={st} className="tag">{label}</span>; })}</div>
                       <div className="designer-price-row">
                         <div className="price-info">
                           <span className="price-label">سعر المتر:</span>
@@ -190,7 +195,7 @@ export const DesignersList: React.FC = () => {
             <div className="modal-body">
               <div className="modal-room-preview"><RoomIllustration style={selectedDesignerModal.styles[0]} className="modal-svg" /></div>
               <div className="modal-section-block"><h4>نبذة عن المصمم</h4><p>{selectedDesignerModal.bio}</p></div>
-              <div className="modal-section-block"><h4>الأنماط المتقنة</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div></div>
+              <div className="modal-section-block"><h4>الأنماط المتقنة</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => { const label=normalizeStyle(st); return <span key={st} className="tag">{label}</span>; })}</div></div>
               <div className="modal-section-block"><h4>الخدمات المقدمة</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv}</li>)}</ul></div>
               <div className="modal-section-block"><h4>نطاق العمل والمناطق</h4><div className="designer-styles-tags">{selectedDesignerModal.areas.map((ar) => <span key={ar} className="tag area-tag">{ar}</span>)}</div></div>
               <div className="modal-pricing-box">

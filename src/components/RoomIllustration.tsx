@@ -7,7 +7,9 @@ interface RoomIllustrationProps {
 
 export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, className = '' }) => {
   const common = { width: '100%', height: '100%', preserveAspectRatio: 'xMidYMid meet' as const };
-  switch (style) {
+  const normMap: Record<string, string> = { 'مودERN': 'مودرن', 'سكandinavi': 'سكاندينافي', 'بHou': 'بوهو' };
+  const s = normMap[style?.trim()] || style?.trim();
+  switch (s) {
     case 'مودرن':
       return (
         <svg viewBox="0 0 400 250" {...common} className={className} fill="none" xmlns="http://www.w3.org/2000/svg">

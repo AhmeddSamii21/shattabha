@@ -191,7 +191,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   </div>
                   <p className="designer-bio-snippet">{designer.bio}</p>
                   <div className="designer-styles-tags">
-                    {designer.styles.map((st) => <span key={st} className="tag">{st}</span>)}
+                    {designer.styles.map((st) => { const m: Record<string,string>={'مودERN':'مودرن','سكandinavi':'سكاندينافي','بHou':'بوهو'}; const label=m[st]||st; return <span key={st} className="tag">{label}</span>; })}
                   </div>
                   <div className="designer-price-row">
                     <div className="price-info">
@@ -263,7 +263,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               </div>
               <div className="modal-section-block">
                 <h4>الأنماط المتقنة</h4>
-                <div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div>
+                <div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => { const m: Record<string,string>={'مودERN':'مودرن','سكandinavi':'سكاندينافي','بHou':'بوهو'}; const label=m[st]||st; return <span key={st} className="tag">{label}</span>; })}</div>
               </div>
               <div className="modal-section-block">
                 <h4>الخدمات المقدمة</h4>
