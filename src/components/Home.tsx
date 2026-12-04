@@ -42,14 +42,14 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       {/* Hero Section */}
       <section className="hero-section">
         <div className="container hero-inner">
-          <div className="hero-content">
+          <div className="hero-content reveal">
             <h1 className="hero-heading">شطب بيتك على ذوقك</h1>
             <p className="hero-sub">
               اكتشف وتواصل مع نخبة مهندسي الديكور وشركات التشطيب في مصر. قارن الأسعار، شاهد الأعمال السابقة، واختر الأنسب لميزانيتك.
             </p>
 
             {/* Search Box */}
-            <form onSubmit={handleSearch} className="search-box-card">
+            <form onSubmit={handleSearch} className="search-box-card reveal reveal-delay-1">
               <div className="search-field">
                 <label>المدينة</label>
                 <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)}>
@@ -87,7 +87,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </form>
           </div>
 
-          <div className="hero-illustration">
+          <div className="hero-illustration reveal reveal-delay-2">
             <div className="hero-room-card">
               <RoomIllustration style="مودرن" className="hero-room-svg" />
               <div className="hero-floating-badge">
@@ -102,19 +102,19 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       {/* Stats Bar */}
       <section className="stats-section">
         <div className="container stats-grid">
-          <div className="stat-item">
+          <div className="stat-item reveal">
             <h3>+8</h3>
             <p>استوديو وشركة ديكور رائدة</p>
           </div>
-          <div className="stat-item">
+          <div className="stat-item reveal reveal-delay-1">
             <h3>+600</h3>
             <p>عميل راضٍ عن التشطيب</p>
           </div>
-          <div className="stat-item">
+          <div className="stat-item reveal reveal-delay-2">
             <h3>6</h3>
             <p>طرازات تصميم عالمية ومصرية</p>
           </div>
-          <div className="stat-item">
+          <div className="stat-item reveal reveal-delay-3">
             <h3>100%</h3>
             <p>التزام بالمواصفات والمواعيد</p>
           </div>
@@ -130,10 +130,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
 
           <div className="styles-grid">
-            {styleCards.map((style) => (
+            {styleCards.map((style, index) => (
               <div 
                 key={style.name} 
-                className="style-card"
+                className={`style-card reveal reveal-delay-${Math.min(index, 4)}`}
                 onClick={() => onNavigate(`/designers?style=${encodeURIComponent(style.name)}`)}
               >
                 <div className="style-card-img-wrap">
@@ -163,8 +163,8 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
 
           <div className="designers-grid">
-            {featuredDesigners.map((designer) => (
-              <div key={designer.id} className="designer-card">
+            {featuredDesigners.map((designer, index) => (
+              <div key={designer.id} className={`designer-card reveal reveal-delay-${Math.min(index, 4)}`}>
                 <div className="designer-card-banner">
                   <RoomIllustration style={designer.styles[0]} className="designer-banner-svg" />
                   <div className="designer-city-badge">
@@ -222,7 +222,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
 
           <div className="steps-grid">
-            <div className="step-card">
+            <div className="step-card reveal">
               <div className="step-number">01</div>
               <div className="step-icon-wrap">
                 <SvgIcon name="search" className="step-svg" />
@@ -231,7 +231,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <p>استعرض استوديوهات الديكور حسب المدينة، الطراز المفضل، وميزانية المتر المناسبة لك.</p>
             </div>
 
-            <div className="step-card">
+            <div className="step-card reveal reveal-delay-1">
               <div className="step-number">02</div>
               <div className="step-icon-wrap">
                 <SvgIcon name="award" className="step-svg" />
@@ -240,7 +240,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <p>شاهد معرض الأعمال السابقة، التقييمات الحقيقية للعملاء، والخدمات المقدمة من كل شركة.</p>
             </div>
 
-            <div className="step-card">
+            <div className="step-card reveal reveal-delay-2">
               <div className="step-number">03</div>
               <div className="step-icon-wrap">
                 <SvgIcon name="phone" className="step-svg" />

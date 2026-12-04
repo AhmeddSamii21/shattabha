@@ -71,14 +71,14 @@ export const DesignersList: React.FC<DesignersProps> = () => {
   return (
     <div className="designers-page">
       <div className="container">
-        <div className="page-header">
+        <div className="page-header reveal">
           <h2>استوديوهات التصميم والتشطيب</h2>
           <p>تصفح وقارن بين أفضل شركات ومكاتب التصميم الداخلي في مصر واجعل بيتك تحفة فنية</p>
         </div>
 
         <div className="designers-layout">
           {/* Filters Sidebar */}
-          <aside className="filters-sidebar">
+          <aside className="filters-sidebar reveal reveal-delay-1">
             <div className="filters-header">
               <h3>
                 <SvgIcon name="sliders" className="sm-icon" />
@@ -178,7 +178,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
           </aside>
 
           {/* Results Main Area */}
-          <main className="designers-main">
+          <main className="designers-main reveal reveal-delay-2">
             <div className="results-count-bar">
               <span>تم العثور على <strong>{filteredDesigners.length}</strong> استوديو وشركة تناسب خياراتك</span>
             </div>
@@ -196,8 +196,8 @@ export const DesignersList: React.FC<DesignersProps> = () => {
               </div>
             ) : (
               <div className="designers-grid">
-                {filteredDesigners.map((designer) => (
-                  <div key={designer.id} className="designer-card">
+                {filteredDesigners.map((designer, index) => (
+                  <div key={designer.id} className={`designer-card reveal reveal-delay-${Math.min(index, 4)}`}>
                     <div className="designer-card-banner">
                       <RoomIllustration style={designer.styles[0]} className="designer-banner-svg" />
                       <div className="designer-city-badge">

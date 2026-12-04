@@ -2,6 +2,7 @@ import { Home } from './components/Home';
 import { DesignersList } from './components/DesignersList';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { BubblesBackground } from './components/BubblesBackground';
 import React from 'react';
 
 interface AppProps {
@@ -30,6 +31,7 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
 
   return (
     <div className="app-root">
+      <BubblesBackground />
       <Navbar currentRoute={currentRoute} onNavigate={navigate} />
       <main className="page-content">
         {currentRoute === '/' ? (
