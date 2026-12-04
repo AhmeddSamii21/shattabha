@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Work } from '../data/designers';
 import { RoomIllustration } from './RoomIllustration';
 import { SvgIcon } from './SvgIcon';
@@ -89,13 +90,14 @@ export const WorksGallery = ({ works, designerName }: WorksGalleryProps) => {
         ))}
       </div>
 
-      {activeWork && (
+      {activeWork && createPortal(
         <div
           className="work-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label={activeWork.title}
           onClick={() => setActiveWork(null)}
+          style={{ marginTop: 'calc(var(--header-h) + 24px)' }}
         >
           <div className="work-lightbox-box" onClick={(e) => e.stopPropagation()}>
             <button
@@ -127,7 +129,8 @@ export const WorksGallery = ({ works, designerName }: WorksGalleryProps) => {
               <p className="work-lightbox-byline">تنفيذ {designerName}</p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
