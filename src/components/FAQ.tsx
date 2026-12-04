@@ -33,7 +33,7 @@ const faqItems = [
   },
   {
     id: 6,
-    question: 'هل الأسعار النهائة؟',
+    question: 'هل الأسعار النهائية؟',
     answer: 'لا، الأسعار هي تقديرية وقد تتغير بناءً على متطلبات المشروع الخاصة، نوع المواد، مساحة التشطيب، والعوامل الأخرى. يتم تقديم تقدير أولي بناءً على المساحة وسعر المتر للمصمم المختار.',
   },
 ];
@@ -56,6 +56,17 @@ export const FAQ: React.FC = () => {
           width: '100%',
         }}
       >
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+          <h2 style={{
+            fontSize: '42px',
+            fontWeight: 800,
+            lineHeight: 1.2,
+            color: '#201520',
+            marginBottom: '10px'
+          }}>
+            الأسئلة الشائعة
+          </h2>
+        </div>
         <div style={{ display: 'grid', gap: '24px' }}>
           {faqItems.map((item) => (
             <div
