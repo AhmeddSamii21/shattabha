@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { Booking } from '../pages/MyBookings';
 import { SvgIcon } from './SvgIcon';
 
@@ -56,7 +57,7 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
     onClose();
   };
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop cancel-modal"
       role="presentation"
@@ -109,7 +110,7 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
                   <span className="summary-label">التاريخ</span>
                   <span className="summary-value">{formatDate(booking.date)}</span>
                 </div>
-                <div className="summary-row">
+                <div className="summary-row price-row">
                   <span className="summary-label">المبلغ الإجمالي</span>
                   <span className="summary-value price">
                     {booking.totalPrice > 0 ? `${formatPrice(booking.totalPrice)} ج.م` : 'غير محدد'}
@@ -128,18 +129,19 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="modal-actions">
-            <button type="button" className="btn btn-outline btn-block" onClick={onClose}>
-              تراجع
-            </button>
-            <button type="button" className="btn btn-danger btn-block" onClick={handleConfirm}>
-              تأكيد الإلغاء
-            </button>
-          </div>
+        <div className="modal-footer modal-actions">
+          <button type="button" className="btn btn-outline btn-block" onClick={onClose}>
+            تراجع
+          </button>
+          <button type="button" className="btn btn-danger btn-block" onClick={handleConfirm}>
+            تأكيد الإلغاء
+          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
