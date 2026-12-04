@@ -58,7 +58,7 @@ export const DESIGNERS: Designer[] = [
         year: 2023,
         city: 'مدينتي',
         description: 'شقة عائلية أعدنا توزيع مساحتها لتصبح أكثر انسيابية، مع خزائن مخفية وألوان هادئة تمنح إحساساً بالاتساع.',
-        image: unsplash('1616627547584-bf28cee262db')
+        image: unsplash('1600210491369-e753d80a41f3')
       },
       {
         title: 'دوبلكس العاصمة الإدارية — سكاندينافي',
@@ -76,7 +76,7 @@ export const DESIGNERS: Designer[] = [
         year: 2022,
         city: 'المستقبل سيتي',
         description: 'تجديد صالة استقبال في شقة حديثة باستخدام وحدة تلفزيون معلقة وإضاءة مخفية وأثاث منخفض بخطوط بسيطة.',
-        image: unsplash('1600210492486-724fe5c67fb0')
+        image: unsplash('1705321963943-de94bb3f0dd3')
       }
     ]
   },
@@ -370,7 +370,7 @@ export const DESIGNERS: Designer[] = [
         year: 2023,
         city: 'زهرة المعادي',
         description: 'شقة هادئة بإطلالة على الشارع، استخدمنا ستائر كتان وأثاثاً منخفضاً لإبراز ارتفاع السقف.',
-        image: unsplash('1594026112284-02bb6f3352fe')
+        image: unsplash('1649083048770-82e8ffd80431')
       },
       {
         title: 'شقة بدر — بوهو',
@@ -431,7 +431,7 @@ export const DESIGNERS: Designer[] = [
         year: 2024,
         city: 'العباسية',
         description: 'شقة عائلية بغرف نوم هادئة وصالة استقبال كلاسيكية، مع حلول تخزين تخفي الفوضى اليومية.',
-        image: unsplash('1567016432779-094069958ea5')
+        image: unsplash('1759774310455-80dba1348cbd')
       },
       {
         title: 'شقة الميرغني — مينيمال',
