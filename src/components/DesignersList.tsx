@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { Designer } from '../data/designers';
 import { DESIGNERS } from '../data/designers';
-import { RoomIllustration } from './RoomIllustration';
 import { SvgIcon } from './SvgIcon';
 
 interface DesignersListProps {
@@ -153,7 +152,12 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
                 {filteredDesigners.map((designer, index) => (
                   <article key={designer.id} className={`designer-card reveal reveal-delay-${Math.min(index, 4)}`}>
                     <div className="designer-card-banner">
-                      <RoomIllustration style={designer.styles[0]} className="designer-banner-svg" />
+                      <img 
+                        src={`https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&auto=format&fit=crop`} 
+                        alt={`صالة تصميم ${designer.name} - ${designer.styles[0]}`}
+                        className="designer-banner-image"
+                        loading="lazy"
+                      />
                       <div className="designer-city-badge"><SvgIcon name="map-pin" className="sm-icon" /><span>{designer.city}</span></div>
                     </div>
                     <div className="designer-card-content">
@@ -192,7 +196,14 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
               </div>
             </div>
             <div className="modal-body">
-              <div className="modal-room-preview"><RoomIllustration style={selectedDesignerModal.styles[0]} className="modal-svg" /></div>
+              <div className="modal-room-preview">
+                <img 
+                  src={`https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&auto=format&fit=crop`} 
+                  alt={`صالة تصميم ${selectedDesignerModal.name} - ${selectedDesignerModal.styles[0]}`}
+                  className="modal-image"
+                  loading="lazy"
+                />
+              </div>
               <div className="modal-section-block"><h4>نبذة عن المصمم</h4><p>{selectedDesignerModal.bio}</p></div>
               <div className="modal-section-block"><h4>الأنماط المتقنة</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div></div>
               <div className="modal-section-block"><h4>الخدمات المقدمة</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv.replace(/الإسكندنافي/g, 'سكاندينافي')}</li>)}</ul></div>
