@@ -473,6 +473,21 @@
   vertical-align: middle;
 }
 
+/* Shared small icon sizing: never let an inline SVG fill the page */
+.sm-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.check-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
 .designer-card-content {
   padding: 20px;
 }
@@ -708,6 +723,8 @@
   max-height: 90vh;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow: hidden;
   transform: scale(0.9);
   transition: transform 0.3s;
 }
@@ -772,6 +789,8 @@
 
 .modal-body {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: 24px;
 }
 
@@ -805,10 +824,20 @@
 }
 
 .modal-services-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 6px 0;
   border-bottom: 1px dotted var(--border);
   font-size: 13px;
   color: var(--text);
+}
+
+.modal-services-list .check-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--accent);
 }
 
 .modal-services-list li:last-child {
@@ -861,10 +890,11 @@
   gap: 8px;
 }
 
-.filters-header .sliders-icon {
+.filters-header .sm-icon {
   width: 16px;
   height: 16px;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .reset-filters-btn {

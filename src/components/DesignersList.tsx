@@ -31,8 +31,8 @@ export const DesignersList: React.FC<DesignersProps> = () => {
     if (budgetParam) setMaxBudget(Number(budgetParam));
   }, []);
 
-  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'شيخ زايد', 'مدينة نصر', 'مصر nueva'];
-  const stylesList = ['مودERN', 'كلاسيك', 'نيوكلاسيك', 'بHou', 'مينيمال', 'سكandinav'];
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
+  const stylesList = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهو', 'مينيمال', 'سكاندينافي'];
 
   const filteredDesigners = DESIGNERS.filter((d) => {
     if (searchName && !d.name.toLowerCase().includes(searchName.toLowerCase()) && !d.bio.toLowerCase().includes(searchName.toLowerCase())) {
@@ -188,7 +188,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                 <div className="empty-icon-wrap">
                   <SvgIcon name="search" className="empty-svg" />
                 </div>
-                <h3>عذراً، لم يجد نتائج تطابق بحثك</h3>
+                <h3>عذراً، لم نجد نتائج تطابق بحثك</h3>
                 <p>جرب تغيير معايير التصفية، توسيع نطاق السعر، أو اختيار مدينة وطراز آخر.</p>
                 <button className="btn btn-primary" onClick={resetFilters}>
                   إعادة ضبط الفلاتر وعرض الكل
@@ -320,7 +320,7 @@ export const DesignersList: React.FC<DesignersProps> = () => {
                   className="btn btn-primary"
                   onClick={(e) => {
                     e.preventDefault();
-                    alert(`طلب معاينة وتواصل مع ${selectedDesignerModal.name}\nالهاتف: 01000000000\nسيتم تحويلك قريباً في النسخة الكاملة.`);
+                    alert(`طلب معاينة وتواصل مع ${selectedDesignerModal.name}\n الهاتف: 01000000000\n سيتم تحويلك قريباً في النسخة الكاملة.`);
                   }}
                 >
                   <SvgIcon name="phone" className="btn-icon" />

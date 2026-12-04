@@ -1,7 +1,7 @@
 export interface Designer {
   id: string;
   name: string;
-  city: 'القاهرة' | 'الجيزة' | 'الإسكندرية' | 'القاهرة الجديدة' | 'شيخ زايد' | 'معادي' | 'مصر الجديدة';
+  city: 'القاهرة' | 'الجيزة' | 'الإسكندرية' | 'القاهرة الجديدة' | 'الشيخ زايد' | 'المعادي' | 'مصر الجديدة';
   cityKey: string;
   styles: string[];
   rating: number;
@@ -19,7 +19,7 @@ export const DESIGNERS: Designer[] = [
     name: 'استوديو بيتك',
     city: 'القاهرة',
     cityKey: 'Cairo',
-    styles: ['مودERN', 'مينيمال', 'سكandinav'],
+    styles: ['مودرن', 'مينيمال', 'سكاندينافي'],
     rating: 4.8,
     reviewsCount: 128,
     yearsExperience: 8,
@@ -33,7 +33,7 @@ export const DESIGNERS: Designer[] = [
     name: 'لمسة للتصميم الداخلي',
     city: 'الجيزة',
     cityKey: 'Giza',
-    styles: ['مودERN', 'كلاسيك', 'نيوكلاسيك'],
+    styles: ['مودرن', 'كلاسيك', 'نيوكلاسيك'],
     rating: 4.7,
     reviewsCount: 95,
     yearsExperience: 10,
@@ -61,7 +61,7 @@ export const DESIGNERS: Designer[] = [
     name: 'أركان للتشطيب والديكور',
     city: 'القاهرة',
     cityKey: 'Cairo',
-    styles: ['بHou', 'مينيمال', 'سكandinav'],
+    styles: ['بوهو', 'مينيمال', 'سكاندينافي'],
     rating: 4.5,
     reviewsCount: 84,
     yearsExperience: 7,
@@ -75,64 +75,64 @@ export const DESIGNERS: Designer[] = [
     name: 'سكن ستوديو',
     city: 'القاهرة الجديدة',
     cityKey: 'New Cairo',
-    styles: ['سكandinav', 'مينيمال'],
+    styles: ['سكاندينافي', 'مينيمال'],
     rating: 4.9,
     reviewsCount: 76,
     yearsExperience: 6,
     pricePerSqm: 2200,
     services: ['تصميم شقق الساحل والشقق السكنية', 'حلول ذكية للمساحات الصغيرة', 'تنسيق الديكور الإسكندنافي', 'توريد وتركيب الأثاث'],
-    areas: ['الرحاب', 'الحصة', 'مصر nuova', 'برواش'],
+    areas: ['التجمع الخامس', 'الرحاب', 'مدينتي', 'العاصمة الإدارية'],
     bio: 'نؤمن أن البساطة هو عنوان الأناقة؛ نصمم مساحات مريحة ومضيئة تمنحك شعوراً بالاتساع والهدوء.'
   },
   {
     id: '6',
     name: 'فن البيت',
-    city: 'شيخ زايد',
+    city: 'الشيخ زايد',
     cityKey: 'Sheikh Zayed',
-    styles: ['نيوكلاسيك', 'بHou', 'مينيمال'],
+    styles: ['نيوكلاسيك', 'بوهو', 'مينيمال'],
     rating: 4.7,
     reviewsCount: 62,
     yearsExperience: 5,
     pricePerSqm: 1600,
     services: ['تشطيب تسليم مفتاح', 'تصميم ديكورات للشقق', 'خدمات تشطيب تجارية', 'إشراف هندسي يومي'],
-    areas: ['مدينة نصر', 'التجمع الأول', 'الشروق', 'العباسية'],
+    areas: ['الشيخ زايد', 'حدائق الشيخ زايد', 'أكتوبر', 'الهرم'],
     bio: 'حلول عملية ومبتكرة لشباب المقبلين على الزواج، مع سرعة في التنفيذ وأسعار لا تقبل المنافسة.'
   },
   {
     id: '7',
     name: 'مساحات للتصميم',
-    city: 'معادي',
+    city: 'المعادي',
     cityKey: 'Maadi',
-    styles: ['بHou', 'مينيمال'],
+    styles: ['بوهو', 'مينيمال'],
     rating: 4.6,
     reviewsCount: 91,
     yearsExperience: 9,
     pricePerSqm: 1700,
     services: ['تصميم داخلي وخارجي', 'تنسيق حدائق منزلية', 'ديكورات مستدامة وصديقة للبيئة', 'إدارة مشاريع كاملة'],
     areas: ['المعادي', 'طريق الأوتوسترد', 'زهرة المعادي', 'بدر'],
-    bio: 'نبتكر في توزيع المساحات ونحول منزلك إلى واحة من الطبيعة والجمال بتصاميم بووهو معاصرة وعصرية.'
+    bio: 'نبتكر في توزيع المساحات ونحول منزلك إلى واحة من الطبيعة والجمال بتصاميم بوهو معاصرة وعصرية.'
   },
   {
     id: '8',
     name: 'بيتنا للديكور',
     city: 'مصر الجديدة',
-    cityKey: 'New Cairo',
+    cityKey: 'Heliopolis',
     styles: ['كلاسيك', 'مينيمال'],
     rating: 4.4,
     reviewsCount: 115,
     yearsExperience: 11,
     pricePerSqm: 1300,
     services: ['تشطيب فيلات ودوبلكس', 'أعمال إنشائية خشبية', 'إضاءة ذكية', 'صيانة خمس سنوات على التشطيب'],
-    areas: ['الرحاب', 'الحصة', 'مصر nuova', 'برواش'],
+    areas: ['مصر الجديدة', 'هليوبوليس', 'العباسية', 'الميرغني'],
     bio: 'المنزل الأمثل لرحلة تشطيب آمنة ومريحة، مع وعود حقيقية ومتابعة دقيقة لكل تفاصيل التنفيذ.'
   }
 ];
 
 export const STYLE_ICONS: Record<string, string> = {
-  'مودERN': 'modern',
+  'مودرن': 'modern',
   'كلاسيك': 'classic',
   'نيوكلاسيك': 'neoclassic',
-  'بHou': 'boho',
+  'بوهو': 'boho',
   'مينيمال': 'minimal',
-  'سكandinav': 'scandinavian'
+  'سكاندينافي': 'nordic'
 };

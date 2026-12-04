@@ -27,15 +27,15 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const featuredDesigners = DESIGNERS.sort((a, b) => b.rating - a.rating).slice(0, 4);
 
   const styleCards = [
-    { name: 'مودERN', desc: 'خطوط نظيفة ومريحة، ألوان هادئة وعملية', icon: 'modern' },
+    { name: 'مودرن', desc: 'خطوط نظيفة ومريحة، ألوان هادئة وعملية', icon: 'modern' },
     { name: 'كلاسيك', desc: 'فخامة الأعمدة والزخارف والأخشاب الغنية', icon: 'classic' },
-    { name: 'نيوكلاسيك', desc: 'مزيج مثالي يجمع عراقة الكلاسيك وعصرية المودERN', icon: 'neoclassic' },
-    { name: 'بHou', desc: 'ألوان حيوية، نباتات منزلية وديكورات فنانة', icon: 'boho' },
+    { name: 'نيوكلاسيك', desc: 'مزيج مثالي يجمع عراقة الكلاسيك وعصرية المودرن', icon: 'neoclassic' },
+    { name: 'بوهو', desc: 'ألوان حيوية، نباتات منزلية وديكورات فنانة', icon: 'boho' },
     { name: 'مينيمال', desc: 'البساطة المطلقة، فراغات واسعة وأثاث قليل', icon: 'minimal' },
-    { name: 'سكandinav', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'scandinavian' },
+    { name: 'سكاندينافي', desc: 'إضاءة طبيعية، أخشاب فاتحة وأجواء دافئة', icon: 'nordic' },
   ];
 
-  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'شيخ زايد', 'مدينة نصر', 'مصر nueva'];
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
 
   return (
     <div className="home-page">
@@ -89,7 +89,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <div className="hero-illustration">
             <div className="hero-room-card">
-              <RoomIllustration style="مودERN" className="hero-room-svg" />
+              <RoomIllustration style="مودرن" className="hero-room-svg" />
               <div className="hero-floating-badge">
                 <SvgIcon name="shield" className="badge-svg" />
                 <span>مهندسون معتمدون ومضمونون</span>
@@ -327,7 +327,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   className="btn btn-primary"
                   onClick={(e) => {
                     e.preventDefault();
-                    alert(`طلب معاينة وتواصل مع ${selectedDesignerModal.name}\nالهاتف: 01000000000\nسيتم تحويلك قريباً في النسخة الكاملة.`);
+                    alert(`طلب معاينة وتواصل مع ${selectedDesignerModal.name}\n الهاتف: 01000000000\n سيتم تحويلك قريباً في النسخة الكاملة.`);
                   }}
                 >
                   <SvgIcon name="phone" className="btn-icon" />
