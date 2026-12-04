@@ -210,8 +210,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 @keyframes fadeUp { from { opacity: 1; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.reveal { opacity: 1 !important; transform: none; animation: fadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
-.reveal-delay-1, .reveal-delay-2, .reveal-delay-3, .reveal-delay-4 { animation-delay: 0s; }
+.reveal { opacity: 1; transform: none; animation: fadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.reveal-delay-1 { animation-delay: 0.1s; }
+.reveal-delay-2 { animation-delay: 0.2s; }
+.reveal-delay-3 { animation-delay: 0.3s; }
+.reveal-delay-4 { animation-delay: 0.4s; }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal-delay-1, .reveal-delay-2, .reveal-delay-3, .reveal-delay-4 { animation: none !important; opacity: 1 !important; transform: none !important; } }
 
 /* ===== Hero ===== */
@@ -761,7 +764,7 @@ input.field-control { cursor: text; }
   animation: fadeUp .28s ease;
 }
 .modal-close-btn {
-  position: sticky; top: 12px; float: left; margin: 12px 12px 0 12px;
+  position: absolute; top: 16px; right: 16px;
   min-width: 44px; height: 44px; padding: 0 14px; border-radius: 12px;
   border: 1px solid rgba(74,32,58,.14);
   background: #fff; color: var(--ink);
