@@ -7,30 +7,32 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
+  const isHome = currentRoute === '/' || currentRoute === '#/';
+  const isDesigners = currentRoute.startsWith('/designers') || currentRoute.startsWith('#/designers');
+
   return (
     <header className="site-header">
       <div className="container header-container">
-        <div className="logo-area" onClick={() => onNavigate('/')} style={{ cursor: 'pointer' }}>
-          <div className="logo-icon-wrap">
+        <button className="logo-area" onClick={() => onNavigate('/')} aria-label="????? - ????????">
+          <span className="logo-icon-wrap">
             <SvgIcon name="home" className="logo-svg" />
-          </div>
-          <div className="logo-text-group">
-            <div className="site-title">شطبها</div>
-            <span className="demo-badge">DEMO</span>
-          </div>
-        </div>
-        <nav className="main-nav">
-          <button 
-            className={`nav-link ${currentRoute === '/' ? 'active' : ''}`}
+          </span>
+          <span className="logo-wordmark">?????</span>
+          <span className="demo-badge">DEMO</span>
+        </button>
+
+        <nav className="main-nav" aria-label="?????? ???????">
+          <button
+            className={`nav-pill ${isHome ? 'active' : ''}`}
             onClick={() => onNavigate('/')}
           >
-            الرئيسية
+            ????????
           </button>
-          <button 
-            className={`nav-link ${currentRoute === '/designers' ? 'active' : ''}`}
+          <button
+            className={`nav-pill ${isDesigners ? 'active' : ''}`}
             onClick={() => onNavigate('/designers')}
           >
-            استوديوهات التصميم
+            ?????????? ???????
           </button>
         </nav>
       </div>

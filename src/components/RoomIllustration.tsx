@@ -10,7 +10,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
   switch (style) {
     case 'مودرن':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fdfbf7"/>
           <path d="M0 180H400V250H0Z" fill="#e8dfd5"/>
           <path d="M0 0H400V180H0Z" fill="#f5f0eb"/>
@@ -27,7 +27,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     case 'كلاسيك':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#f9f6f0"/>
           <path d="M0 175H400V250H0Z" fill="#3b261b"/>
           <path d="M0 0H400V175H0Z" fill="#efe8dd"/>
@@ -43,7 +43,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     case 'نيوكلاسيك':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fcfbfa"/>
           <path d="M0 180H400V250H0Z" fill="#e2d8cd"/>
           <path d="M0 0H400V180H0Z" fill="#f4efe9"/>
@@ -56,7 +56,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     case 'بوهو':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#fdf8f2"/>
           <path d="M0 180H400V250H0Z" fill="#dfd0c1"/>
           <path d="M0 0H400V180H0Z" fill="#f2eae1"/>
@@ -69,7 +69,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     case 'مينيمال':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#ffffff"/>
           <path d="M0 190H400V250H0Z" fill="#f0ede6"/>
           <path d="M0 0H400V190H0Z" fill="#faf8f5"/>
@@ -81,7 +81,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     case 'سكاندينافي':
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#f6f8f7"/>
           <path d="M0 185H400V250H0Z" fill="#dfd7cb"/>
           <path d="M0 0H400V185H0Z" fill="#edf1ee"/>
@@ -96,7 +96,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({ style, class
       );
     default:
       return (
-        <svg width="80" height="80" viewBox="0 0 400 250" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="250" fill="#f5f0eb"/>
           <path d="M0 180H400V250H0Z" fill="#d4bcaf"/>
           <rect x="100" y="100" width="200" height="80" rx="8" fill="#5c4033"/>
