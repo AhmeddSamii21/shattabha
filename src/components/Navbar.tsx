@@ -13,26 +13,26 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   return (
     <header className="site-header">
       <div className="container header-container">
-        <button className="logo-area" onClick={() => onNavigate('/')} aria-label="????? - ????????">
+        <button className="logo-area" onClick={() => onNavigate('/')} aria-label="شطّبها - الرئيسية">
           <span className="logo-icon-wrap">
             <SvgIcon name="home" className="logo-svg" />
           </span>
-          <span className="logo-wordmark">?????</span>
+          <span className="logo-wordmark">شطّبها</span>
           <span className="demo-badge">DEMO</span>
         </button>
 
-        <nav className="main-nav" aria-label="?????? ???????">
+        <nav className="main-nav" aria-label="التنقل الرئيسي">
           <button
             className={`nav-pill ${isHome ? 'active' : ''}`}
             onClick={() => onNavigate('/')}
           >
-            ????????
+            الرئيسية
           </button>
           <button
             className={`nav-pill ${isDesigners ? 'active' : ''}`}
             onClick={() => onNavigate('/designers')}
           >
-            ?????????? ???????
+            المصممون المعتمدون
           </button>
         </nav>
       </div>

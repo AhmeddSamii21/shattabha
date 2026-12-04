@@ -25,15 +25,33 @@ export const DesignersList: React.FC = () => {
     if (qParam) setSearchName(qParam);
   }, []);
 
-  const cities = ['???????', '??????', '??????????', '??????? ???????', '????? ????', '???????', '??? ???????'];
-  const stylesList = ['?????', '??????', '?????????', '????', '???????', '??????????'];
+  React.useEffect(() => {
+    if (!selectedDesignerModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedDesignerModal(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedDesignerModal]);
+
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
+  const stylesList = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهو', 'مينيمال', 'سكاندينافي'];
 
   const filteredDesigners = DESIGNERS.filter((d) => {
-    if (searchName && !d.name.toLowerCase().includes(searchName.toLowerCase()) && !d.bio.toLowerCase().includes(searchName.toLowerCase())) return false;
-    if (selectedCity && d.city !== selectedCity) return false;
-    if (selectedStyle && !d.styles.includes(selectedStyle as any)) return false;
+    const q = searchName.trim().toLowerCase();
+    if (q && !d.name.toLowerCase().includes(q) && !d.bio.toLowerCase().includes(q)) return false;
+    if (selectedCity && d.city.trim() !== selectedCity.trim()) return false;
+    if (selectedStyle && !d.styles.map((s) => s.trim()).includes(selectedStyle.trim())) return false;
     if (d.pricePerSqm >= maxBudget) return false;
-    if (selectedMinRating && d.rating < Number(selectedMinRating.replace('+', ''))) return false;
+    if (selectedMinRating) {
+      const minR = Number(selectedMinRating.replace('+', ''));
+      if (d.rating < minR) return false;
+    }
     return true;
   }).sort((a, b) => {
     if (sortBy === 'rating') return b.rating - a.rating;
@@ -48,83 +66,83 @@ export const DesignersList: React.FC = () => {
     setMaxBudget(3000); setSortBy('rating'); setSelectedMinRating('');
   };
 
-  const hasActiveFilters = selectedCity || selectedStyle || searchName || maxBudget < 3000 || selectedMinRating;
+  const hasActiveFilters = !!(selectedCity || selectedStyle || searchName || maxBudget < 3000 || selectedMinRating);
 
   return (
     <div className="designers-page">
       <div className="container">
         <div className="page-header reveal">
-          <h2>?????????? ??????? ????????</h2>
-          <p>???? ????? ??? ???? ????? ?????? ??????? ??????? ?? ??? ????? ???? ???? ????</p>
+          <h2>المصممون المتاحون لخدمتك</h2>
+          <p>تصفح أفضل مصممي الديكور والتشطيب في مصر وقارن بينهم حسب المدينة والستايل والسعر</p>
         </div>
 
         <div className="designers-layout">
           <aside className="filters-sidebar reveal reveal-delay-1">
             <div className="filters-header">
-              <h3><SvgIcon name="sliders" className="sm-icon" />????? ???????</h3>
-              {hasActiveFilters && <button className="reset-filters-btn" onClick={resetFilters}>????? ???</button>}
+              <h3><SvgIcon name="sliders" className="sm-icon" />تصفية النتائج</h3>
+              {hasActiveFilters && <button className="reset-filters-btn" onClick={resetFilters}>مسح الكل</button>}
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-search">??? ?????? ?? ??????</label>
-              <input id="filter-search" type="text" placeholder="???? ???? ?????????..." value={searchName} onChange={(e) => setSearchName(e.target.value)} className="filter-input" />
+              <label htmlFor="filter-search">ابحث بالاسم أو الوصف</label>
+              <input id="filter-search" type="text" placeholder="اكتب اسم المصمم..." value={searchName} onChange={(e) => setSearchName(e.target.value)} className="filter-input" />
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-city">???????</label>
+              <label htmlFor="filter-city">المدينة</label>
               <select id="filter-city" value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} className="filter-select">
-                <option value="">?? ?????</option>
+                <option value="">كل المدن</option>
                 {cities.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-style">?????? ??????</label>
+              <label htmlFor="filter-style">الستايل المفضل</label>
               <select id="filter-style" value={selectedStyle} onChange={(e) => setSelectedStyle(e.target.value)} className="filter-select">
-                <option value="">?? ????????</option>
+                <option value="">كل الستايلات</option>
                 {stylesList.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-budget">???? ??? ?????: <span className="budget-val">{maxBudget.toLocaleString()} ?.?</span></label>
+              <label htmlFor="filter-budget">الحد الأقصى للسعر: <span className="budget-val">{maxBudget.toLocaleString()} ج.م</span></label>
               <input id="filter-budget" type="range" min="1000" max="3000" step="100" value={maxBudget} onChange={(e) => setMaxBudget(Number(e.target.value))} className="filter-range" />
-              <div className="range-labels"><span>1,000 ?.?</span><span>3,000 ?.?</span></div>
+              <div className="range-labels"><span>1,000 ج.م</span><span>3,000 ج.م</span></div>
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-sort">????? ???</label>
+              <label htmlFor="filter-sort">ترتيب حسب</label>
               <select id="filter-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="filter-select">
-                <option value="rating">?????? ???????</option>
-                <option value="price-asc">????? ????? ?????</option>
-                <option value="price-desc">?????? ????? ?????</option>
-                <option value="experience">?????? ????</option>
+                <option value="rating">الأعلى تقييماً</option>
+                <option value="price-asc">الأقل سعراً أولاً</option>
+                <option value="price-desc">الأعلى سعراً أولاً</option>
+                <option value="experience">الأكثر خبرة</option>
               </select>
             </div>
 
             <div className="filter-group">
-              <label htmlFor="filter-rating">???? ?????? ???????</label>
+              <label htmlFor="filter-rating">أقل تقييم مطلوب</label>
               <select id="filter-rating" value={selectedMinRating} onChange={(e) => setSelectedMinRating(e.target.value)} className="filter-select">
-                <option value="">?? ?????????</option>
+                <option value="">أي تقييم</option>
                 <option value="4.0">4.0+</option>
                 <option value="4.5">4.5+</option>
                 <option value="4.7">4.7+</option>
-                <option value="4.9+">4.9+</option>
+                <option value="4.9">4.9+</option>
               </select>
             </div>
           </aside>
 
           <main className="designers-main reveal reveal-delay-2">
             <div className="results-count-bar">
-              <span>?? ?????? ??? <strong>{filteredDesigners.length}</strong> ??????? ????? ????? ???????</span>
+              <span>تم العثور على <strong>{filteredDesigners.length}</strong> مصمم يطابق خياراتك</span>
             </div>
 
             {filteredDesigners.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon-wrap"><SvgIcon name="search" className="empty-svg" /></div>
-                <h3>?????? ?? ??? ????? ????? ????</h3>
-                <p>??? ????? ?????? ???????? ????? ???? ?????? ?? ?????? ????? ????? ???.</p>
-                <button className="btn btn-primary" onClick={resetFilters}>????? ??? ??????? ???? ????</button>
+                <h3>للأسف لم نجد نتائج تطابق بحثك</h3>
+                <p>جرّب تغيير خيارات التصفية أو قلّل عدد الفلاتر لعرض نتائج أكثر.</p>
+                <button className="btn btn-primary" onClick={resetFilters}>مسح كل الفلاتر وإعادة البحث</button>
               </div>
             ) : (
               <div className="designers-grid">
@@ -143,10 +161,10 @@ export const DesignersList: React.FC = () => {
                       <div className="designer-styles-tags">{designer.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div>
                       <div className="designer-price-row">
                         <div className="price-info">
-                          <span className="price-label">??? ?????:</span>
-                          <span className="price-value">{designer.pricePerSqm.toLocaleString()} ?.? / ??</span>
+                          <span className="price-label">سعر المتر:</span>
+                          <span className="price-value">{designer.pricePerSqm.toLocaleString()} ج.م / م²</span>
                         </div>
-                        <button className="btn btn-primary btn-sm btn-block" onClick={() => setSelectedDesignerModal(designer)}>???????? ????????</button>
+                        <button className="btn btn-primary btn-sm btn-block" onClick={() => setSelectedDesignerModal(designer)}>التفاصيل والتواصل</button>
                       </div>
                     </div>
                   </article>
@@ -158,27 +176,27 @@ export const DesignersList: React.FC = () => {
       </div>
 
       {selectedDesignerModal && (
-        <div className="modal-backdrop" onClick={() => setSelectedDesignerModal(null)}>
+        <div className="modal-backdrop" onClick={() => setSelectedDesignerModal(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setSelectedDesignerModal(null)} aria-label="?????"><SvgIcon name="x" className="icon" /></button>
+            <button type="button" className="modal-close-btn" onClick={() => setSelectedDesignerModal(null)} aria-label="إغلاق النافذة"><SvgIcon name="x" className="icon" /><span>إغلاق</span></button>
             <div className="modal-header">
               <h2>{selectedDesignerModal.name}</h2>
               <div className="modal-meta-row">
                 <span className="tag city-tag"><SvgIcon name="map-pin" className="sm-icon" />{selectedDesignerModal.city}</span>
-                <span className="rating-badge"><SvgIcon name="star" className="star-icon" />{selectedDesignerModal.rating} ({selectedDesignerModal.reviewsCount} ?????)</span>
-                <span className="exp-tag">???? {selectedDesignerModal.yearsExperience} ?????</span>
+                <span className="rating-badge"><SvgIcon name="star" className="star-icon" />{selectedDesignerModal.rating} ({selectedDesignerModal.reviewsCount} تقييم)</span>
+                <span className="exp-tag">خبرة {selectedDesignerModal.yearsExperience} سنوات</span>
               </div>
             </div>
             <div className="modal-body">
               <div className="modal-room-preview"><RoomIllustration style={selectedDesignerModal.styles[0]} className="modal-svg" /></div>
-              <div className="modal-section-block"><h4>???? ?? ??????</h4><p>{selectedDesignerModal.bio}</p></div>
-              <div className="modal-section-block"><h4>???????? ???????</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div></div>
-              <div className="modal-section-block"><h4>??????? ???????</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv}</li>)}</ul></div>
-              <div className="modal-section-block"><h4>???? ????? ????????</h4><div className="designer-styles-tags">{selectedDesignerModal.areas.map((ar) => <span key={ar} className="tag area-tag">{ar}</span>)}</div></div>
+              <div className="modal-section-block"><h4>نبذة عن المصمم</h4><p>{selectedDesignerModal.bio}</p></div>
+              <div className="modal-section-block"><h4>الأنماط المتقنة</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div></div>
+              <div className="modal-section-block"><h4>الخدمات المقدمة</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv}</li>)}</ul></div>
+              <div className="modal-section-block"><h4>نطاق العمل والمناطق</h4><div className="designer-styles-tags">{selectedDesignerModal.areas.map((ar) => <span key={ar} className="tag area-tag">{ar}</span>)}</div></div>
               <div className="modal-pricing-box">
-                <div><span className="label">??? ??????? ????????:</span><span className="value">{selectedDesignerModal.pricePerSqm.toLocaleString()} ???? / ??? ????</span></div>
-                <a href="tel:+201000000000" className="btn btn-primary" onClick={(e) => { e.preventDefault(); alert(`??? ?????? ?????? ?? ${selectedDesignerModal.name}\n??????: 01000000000\n???? ?????? ?????? ?? ?????? ???????.`); }}>
-                  <SvgIcon name="phone" className="btn-icon" />???? ???? ??????
+                <div><span className="label">سعر المتر التقريبي:</span><span className="value">{selectedDesignerModal.pricePerSqm.toLocaleString()} جنيه / متر مربع</span></div>
+                <a href="tel:+201000000000" className="btn btn-primary" onClick={(e) => { e.preventDefault(); alert(`تم تسجيل طلب تواصل مع ${selectedDesignerModal.name}\nالهاتف: 01000000000\nسيتواصل معك المصمم في أقرب وقت ممكن.`); }}>
+                  <SvgIcon name="phone" className="btn-icon" />تواصل للحجز الآن
                 </a>
               </div>
             </div>
