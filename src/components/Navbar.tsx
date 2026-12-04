@@ -1,5 +1,4 @@
 import React from 'react';
-import { SvgIcon } from './SvgIcon';
 
 interface NavbarProps {
   currentRoute: string;
@@ -16,7 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
       <div className="container header-container">
         <button className="logo-area" onClick={() => onNavigate('/')} aria-label="شطّبها - الرئيسية">
           <span className="logo-icon-wrap">
-            <SvgIcon name="home" className="logo-svg" />
+            <img src="/logo.webp" alt="شطبها" className="logo-svg" />
           </span>
           <span className="logo-wordmark">شطّبها</span>
           <span className="demo-badge">DEMO</span>
