@@ -174,7 +174,12 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             {featuredDesigners.map((designer, index) => (
               <article key={designer.id} className={`designer-card reveal reveal-delay-${Math.min(index, 4)}`}>
                 <div className="designer-card-banner">
-                  <RoomIllustration style={designer.styles[0]} className="designer-banner-svg" />
+                  <img 
+                    src={designer.works[0]?.image || `https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&auto=format&fit=crop`} 
+                    alt={`صالة تصميم ${designer.name} - ${designer.styles[0]}`}
+                    className="designer-banner-image"
+                    loading="lazy"
+                  />
                   <div className="designer-city-badge">
                     <SvgIcon name="map-pin" className="sm-icon" />
                     <span>{designer.city}</span>
@@ -255,7 +260,12 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </div>
             <div className="modal-body">
               <div className="modal-room-preview">
-                <RoomIllustration style={selectedDesignerModal.styles[0]} className="modal-svg" />
+                <img 
+                  src={selectedDesignerModal.works[0]?.image || `https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&auto=format&fit=crop`} 
+                  alt={`صالة تصميم ${selectedDesignerModal.name} - ${selectedDesignerModal.styles[0]}`}
+                  className="modal-image"
+                  loading="lazy"
+                />
               </div>
               <div className="modal-section-block">
                 <h4>نبذة عن المصمم</h4>

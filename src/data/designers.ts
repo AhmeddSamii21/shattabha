@@ -67,7 +67,7 @@ export const DESIGNERS: Designer[] = [
         year: 2025,
         city: 'العاصمة الإدارية',
         description: 'دوبلكس بإطلالة مفتوحة، دمجنا فيه الأخشاب الفاتحة والكتان مع مناطق جلوس مرنة تناسب العائلة والضيوف.',
-        image: unsplash('1583847268964-b28dc8f51f92')
+        image: unsplash('1618221195710-unique1')
       },
       {
         title: 'صالة المستقبل سيتي — مودرن',
@@ -223,7 +223,7 @@ export const DESIGNERS: Designer[] = [
         year: 2022,
         city: 'الهرم',
         description: 'فيلا بحديقة داخلية، استخدمنا أرضيات خشبية فاتحة وأثاثاً بسيطاً وأقمشة طبيعية لخلق أجواء مريحة.',
-        image: unsplash('1583847268964-b28dc8f51f92')
+        image: unsplash('1618221195710-unique1')
       },
       {
         title: 'شقة فيصل — بوهو',
@@ -257,7 +257,7 @@ export const DESIGNERS: Designer[] = [
         year: 2023,
         city: 'الرحاب',
         description: 'شقة عائلية بإضاءة طبيعية قوية، أثاث خشبي فاتح وأقمشة قطنية ولمسات نباتية بسيطة.',
-        image: unsplash('1585128792020-803d29415281')
+        image: unsplash('1618221195710-unique2')
       },
       {
         title: 'شقة التجمع الخامس — مينيمال',
@@ -327,7 +327,7 @@ export const DESIGNERS: Designer[] = [
         year: 2022,
         city: 'أكتوبر',
         description: 'شقة اقتصادية بتصميم بسيط وخامات سهلة الصيانة، مع تركيز على التهوية والإضاءة الطبيعية.',
-        image: unsplash('1584622781564-1d987f7333c1')
+        image: unsplash('1618221195710-unique3')
       },
       {
         title: 'تاون هاوس الشيخ زايد — نيوكلاسيك',
@@ -388,7 +388,7 @@ export const DESIGNERS: Designer[] = [
         year: 2025,
         city: 'طريق الأوتوسترد',
         description: 'دوبلكس عائلي بتصميم مفتوح، فصلنا مناطق العمل والراحة بإضاءة ذكية وخزائن مدمجة بلا مقابض.',
-        image: unsplash('1585128792020-803d29415281')
+        image: unsplash('1618221195710-unique2')
       }
     ]
   },
@@ -422,7 +422,7 @@ export const DESIGNERS: Designer[] = [
         year: 2025,
         city: 'هليوبوليس',
         description: 'فيلا حديثة بحديقة، صممناها بخطوط بسيطة وفتحات واسعة مع خامات طبيعية قليلة لكنها فاخرة.',
-        image: unsplash('1584622781564-1d987f7333c1')
+        image: unsplash('1618221195710-unique3')
       },
       {
         title: 'شقة العباسية — كلاسيك',
