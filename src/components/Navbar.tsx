@@ -9,6 +9,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   const isHome = currentRoute === '/' || currentRoute === '#/';
   const isDesigners = currentRoute.startsWith('/designers') || currentRoute.startsWith('#/designers');
+  const isBookings = currentRoute.startsWith('/my-bookings') || currentRoute.startsWith('#/my-bookings');
 
   return (
     <header className="site-header">
@@ -33,6 +34,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
             onClick={() => onNavigate('/designers')}
           >
             المصممون المعتمدون
+          </button>
+          <button
+            className={`nav-pill ${isBookings ? 'active' : ''}`}
+            onClick={() => onNavigate('/my-bookings')}
+          >
+            حجوزاتي
           </button>
         </nav>
       </div>

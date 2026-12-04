@@ -123,22 +123,14 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
           <h2>تم الحجز بنجاح!</h2>
           <p>تم حفظ طلب الحجز الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.</p>
         </div>
-        <button 
-          className="btn btn-outline"
+        <button
+          className="btn btn-primary"
           onClick={() => {
-            setIsSubmitted(false);
-            setFormData({
-              name: '',
-              phone: '',
-              city: '',
-              area: '',
-              style: '',
-              preferredDate: '',
-              notes: ''
-            });
+            window.location.hash = '/my-bookings';
+            window.scrollTo({ top: 0, behavior: 'auto' });
           }}
         >
-          حجز جديد
+          عرض حجوزاتي
         </button>
       </div>
     );

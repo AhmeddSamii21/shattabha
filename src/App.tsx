@@ -1,6 +1,7 @@
 import { Home } from './components/Home';
 import { DesignersList } from './components/DesignersList';
 import { DesignerDetail } from './pages/DesignerDetail';
+import { MyBookings } from './pages/MyBookings';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BubblesBackground } from './components/BubblesBackground';
@@ -36,6 +37,7 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
 
   const detailMatch = currentRoute.match(/^\/designers\/([^/?]+)/);
   const isDesignersList = currentRoute === '/designers' || currentRoute.startsWith('/designers?');
+  const isMyBookings = currentRoute === '/my-bookings' || currentRoute.startsWith('/my-bookings?');
 
   return (
     <div className="app-root">
@@ -44,6 +46,8 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
       <main className="page-content">
         {detailMatch ? (
           <DesignerDetail designerId={decodeURIComponent(detailMatch[1])} onNavigate={navigate} />
+        ) : isMyBookings ? (
+          <MyBookings onNavigate={navigate} />
         ) : isDesignersList ? (
           <DesignersList onNavigate={navigate} />
         ) : (
