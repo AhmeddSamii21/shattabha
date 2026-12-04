@@ -4,6 +4,7 @@ import BookingForm from '../components/BookingForm';
 import PriceEstimator from '../components/PriceEstimator';
 import { RoomIllustration } from '../components/RoomIllustration';
 import { SvgIcon } from '../components/SvgIcon';
+import { WorksGallery } from '../components/WorksGallery';
 
 interface DesignerDetailProps {
   designerId?: string;
@@ -142,6 +143,14 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
                 املأ بياناتك وسيتواصل معك فريق شطّبها لتأكيد الاستشارة مع {designer.name}.
               </p>
               <BookingForm designerName={designer.name} />
+            </section>
+
+            <section className="detail-panel works-panel" aria-labelledby="works-heading">
+              <h2 id="works-heading">أعمال سابقة</h2>
+              <p className="detail-panel-text">
+                مشروعات حقيقية نفذها {designer.name} بمساحات وأنماط مختلفة، اضغط على أي صورة لمشاهدة تفاصيل المشروع.
+              </p>
+              <WorksGallery works={designer.works} designerName={designer.name} />
             </section>
           </div>
 
