@@ -58,7 +58,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       <section className="hero-section">
         <div className="container hero-inner">
           <div className="hero-content reveal">
-            <h1 className="hero-heading">صمّم بيتك مع شطّبها</h1>
+            <h1 className="hero-heading">شطب بيتك على ذوقك</h1>
             <p className="hero-sub">
               منصّة تربطك بأفضل مصممي الديكور والتشطيب في مصر. اختار المصمم اللي يناسب ذوقك وميزانيتك وابدأ مشروعك بثقة.
             </p>
@@ -198,7 +198,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                       <span className="price-label">سعر المتر:</span>
                       <span className="price-value">{designer.pricePerSqm.toLocaleString()} ج.م / م²</span>
                     </div>
-                    <button className="btn btn-primary btn-sm btn-block" onClick={() => setSelectedDesignerModal(designer)}>
+                    <button className="btn btn-primary btn-sm btn-block" onClick={() => onNavigate(`/designers/${designer.id}`)}>
                       التفاصيل والتواصل
                     </button>
                   </div>
@@ -269,7 +269,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 <h4>الخدمات المقدمة</h4>
                 <ul className="modal-services-list">
                   {selectedDesignerModal.services.map((srv, idx) => (
-                    <li key={idx}><SvgIcon name="check" className="check-icon" />{srv}</li>
+                    <li key={idx}><SvgIcon name="check" className="check-icon" />{srv.replace(/الإسكندنافي/g, 'سكاندينافي')}</li>
                   ))}
                 </ul>
               </div>

@@ -4,7 +4,11 @@ import { DESIGNERS } from '../data/designers';
 import { RoomIllustration } from './RoomIllustration';
 import { SvgIcon } from './SvgIcon';
 
-export const DesignersList: React.FC = () => {
+interface DesignersListProps {
+  onNavigate?: (route: string) => void;
+}
+
+export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
   const [searchName, setSearchName] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedStyle, setSelectedStyle] = useState('');
@@ -164,7 +168,7 @@ export const DesignersList: React.FC = () => {
                           <span className="price-label">سعر المتر:</span>
                           <span className="price-value">{designer.pricePerSqm.toLocaleString()} ج.م / م²</span>
                         </div>
-                        <button className="btn btn-primary btn-sm btn-block" onClick={() => setSelectedDesignerModal(designer)}>التفاصيل والتواصل</button>
+                        <button className="btn btn-primary btn-sm btn-block" onClick={() => onNavigate?.(`/designers/${designer.id}`)}>التفاصيل والتواصل</button>
                       </div>
                     </div>
                   </article>
@@ -191,7 +195,7 @@ export const DesignersList: React.FC = () => {
               <div className="modal-room-preview"><RoomIllustration style={selectedDesignerModal.styles[0]} className="modal-svg" /></div>
               <div className="modal-section-block"><h4>نبذة عن المصمم</h4><p>{selectedDesignerModal.bio}</p></div>
               <div className="modal-section-block"><h4>الأنماط المتقنة</h4><div className="designer-styles-tags">{selectedDesignerModal.styles.map((st) => <span key={st} className="tag">{st}</span>)}</div></div>
-              <div className="modal-section-block"><h4>الخدمات المقدمة</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv}</li>)}</ul></div>
+              <div className="modal-section-block"><h4>الخدمات المقدمة</h4><ul className="modal-services-list">{selectedDesignerModal.services.map((srv, idx) => <li key={idx}><SvgIcon name="check" className="check-icon" />{srv.replace(/الإسكندنافي/g, 'سكاندينافي')}</li>)}</ul></div>
               <div className="modal-section-block"><h4>نطاق العمل والمناطق</h4><div className="designer-styles-tags">{selectedDesignerModal.areas.map((ar) => <span key={ar} className="tag area-tag">{ar}</span>)}</div></div>
               <div className="modal-pricing-box">
                 <div><span className="label">سعر المتر التقريبي:</span><span className="value">{selectedDesignerModal.pricePerSqm.toLocaleString()} جنيه / متر مربع</span></div>

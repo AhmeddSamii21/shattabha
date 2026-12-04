@@ -1,38 +1,165 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { DESIGNERS } from '../data/designers';
+import BookingForm from '../components/BookingForm';
+import PriceEstimator from '../components/PriceEstimator';
+import { RoomIllustration } from '../components/RoomIllustration';
+import { SvgIcon } from '../components/SvgIcon';
 
-const DesignerDetail = () => {
-  const id = '1';
-  const [showBookingForm, setShowBookingForm] = useState(false);
+interface DesignerDetailProps {
+  designerId?: string;
+  onNavigate?: (route: string) => void;
+}
+
+const normalizeService = (service: string) => service.replace(/الإسكندنافي/g, 'سكاندينافي');
+
+const matchIdFromHash = (): string => {
+  const match = window.location.hash.match(/#\/designers\/([^/?]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+};
+
+export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) => {
+  const bookingRef = useRef<HTMLDivElement | null>(null);
+  const id = designerId || matchIdFromHash();
   const designer = DESIGNERS.find((d) => d.id === id);
+
+  const goBack = () => {
+    if (onNavigate) {
+      onNavigate('/designers');
+    } else {
+      window.location.hash = '/designers';
+    }
+  };
 
   if (!designer) {
     return (
-      <div className="page-content">
+      <div className="designer-detail-page">
         <div className="container">
-          <h1>المصمم غير موجود</h1>
+          <div className="detail-empty">
+            <h1>المصمم غير موجود</h1>
+            <p>قد يكون الرابط غير صحيح أو تم حذف هذا المصمم.</p>
+            <button type="button" className="btn btn-primary" onClick={goBack}>
+              العودة إلى المصممين
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
+  const scrollToBooking = () => {
+    bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="page-content">
+    <div className="designer-detail-page">
       <div className="container">
-        <div className="section">
-          <div className="designer-card-content">
+        <div className="detail-topbar">
+          <button type="button" className="detail-back-btn" onClick={goBack}>
+            <span aria-hidden="true">→</span>
+            <span>العودة إلى المصممين</span>
+          </button>
+        </div>
+
+        <section className="detail-hero">
+          <div className="detail-hero-media">
+            <RoomIllustration style={designer.styles[0]} className="detail-room-svg" />
+            <span className="detail-city-badge">
+              <SvgIcon name="map-pin" className="sm-icon" />
+              {designer.city}
+            </span>
+          </div>
+
+          <div className="detail-hero-info">
+            <div className="detail-rating-row">
+              <span className="rating-badge">
+                <SvgIcon name="star" className="star-icon" />
+                {designer.rating}
+                <span className="reviews-count">({designer.reviewsCount} تقييم)</span>
+              </span>
+              <span className="exp-tag">خبرة {designer.yearsExperience} سنوات</span>
+            </div>
+
             <h1>{designer.name}</h1>
-            <p className="designer-bio-snippet">{designer.bio}</p>
-            <div className="designer-styles-tags">
+            <p className="detail-bio">{designer.bio}</p>
+
+            <div className="detail-styles">
               {designer.styles.map((style) => (
                 <span key={style} className="tag">{style}</span>
               ))}
             </div>
-            <button className="btn btn-primary btn-block" onClick={() => setShowBookingForm(true)}>
-              احجز استشارة
-            </button>
-            {showBookingForm && <p>نموذج الحجز قريباً.</p>}
+
+            <div className="detail-hero-actions">
+              <button type="button" className="btn btn-primary" onClick={scrollToBooking}>
+                احجز استشارة
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => onNavigate?.(`/designers`)}>
+                قارن مع مصممين آخرين
+              </button>
+            </div>
+
+            <div className="detail-summary-row">
+              <div>
+                <span className="detail-summary-label">سعر المتر</span>
+                <span className="detail-summary-value">{designer.pricePerSqm.toLocaleString('ar-EG')} جنيه / م²</span>
+              </div>
+              <div>
+                <span className="detail-summary-label">المناطق</span>
+                <span className="detail-summary-value">{designer.areas.length} مناطق خدمة</span>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <div className="detail-grid">
+          <div className="detail-main">
+            <section className="detail-panel">
+              <h2>الخدمات المقدمة</h2>
+              <ul className="modal-services-list detail-services-list">
+                {designer.services.map((service) => (
+                  <li key={service}>
+                    <SvgIcon name="check" className="check-icon" />
+                    {normalizeService(service)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="detail-panel">
+              <h2>نطاق العمل والمناطق</h2>
+              <p className="detail-panel-text">
+                يغطي هذا المصمم المشروعات في المناطق التالية، مع إمكانية التنسيق لزيارات المعاينة حسب موعد المشروع.
+              </p>
+              <div className="designer-styles-tags">
+                {designer.areas.map((area) => (
+                  <span key={area} className="area-tag">{area}</span>
+                ))}
+              </div>
+            </section>
+
+            <section className="detail-panel" ref={bookingRef} id="booking">
+              <h2>احجز استشارة</h2>
+              <p className="detail-panel-text">
+                املأ بياناتك وسيتواصل معك فريق شطّبها لتأكيد الاستشارة مع {designer.name}.
+              </p>
+              <BookingForm designerName={designer.name} />
+            </section>
+          </div>
+
+          <aside className="detail-side">
+            <PriceEstimator
+              pricePerSqm={designer.pricePerSqm}
+              designerName={designer.name}
+            />
+
+            <div className="detail-note-card">
+              <h3>قبل ما تحجز</h3>
+              <ul>
+                <li>السعر التقديري يعتمد على مساحة المكان وسعر المتر.</li>
+                <li>الاستشارة الأولى بدون التزام بتنفيذ.</li>
+                <li>سيتم تأكيد الموعد والتفاصيل عبر الهاتف.</li>
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
