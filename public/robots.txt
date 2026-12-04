@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmeddsamii21.github.io/shattabha/sitemap.xml

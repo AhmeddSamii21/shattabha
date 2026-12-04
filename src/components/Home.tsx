@@ -3,6 +3,8 @@ import type { Designer } from '../data/designers';
 import { DESIGNERS } from '../data/designers';
 import { RoomIllustration } from './RoomIllustration';
 import { SvgIcon } from './SvgIcon';
+import { Testimonials } from './Testimonials';
+import { FAQ } from './FAQ';
 
 interface HomeProps {
   onNavigate: (route: string) => void;
@@ -242,6 +244,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      <Testimonials />
+
+      <FAQ />
 
       {selectedDesignerModal && (
         <div className="modal-backdrop" onClick={() => setSelectedDesignerModal(null)} role="dialog" aria-modal="true">
