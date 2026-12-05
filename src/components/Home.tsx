@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Designer } from '../data/designers';
 import { DESIGNERS } from '../data/designers';
+import { PACKAGES } from '../data/packages';
 import { RoomIllustration } from './RoomIllustration';
 import { SvgIcon } from './SvgIcon';
 import { Testimonials } from './Testimonials';
@@ -248,6 +249,51 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       <Testimonials />
 
       <FAQ />
+
+      <section className="section packages-section">
+        <div className="container">
+          <div className="section-header">
+            <h2>باقات جاهزة</h2>
+            <p>اختر الباقة المناسبة لمشروعك وابدأ التنفيذ مباشرة</p>
+          </div>
+
+          <div className="packages-grid">
+            {PACKAGES.map((pkg, index) => (
+              <article key={pkg.id} className={`package-card reveal reveal-delay-${Math.min(index, 3)}`}>
+                <div className="package-header">
+                  <h3>{pkg.name}</h3>
+                  <div className="package-price">
+                    <span className="currency">ج.م</span>
+                    <span className="price-value">{pkg.price.toLocaleString('ar-EG')}</span>
+                  </div>
+                </div>
+
+                <p className="package-description">{pkg.description}</p>
+
+                <div className="package-includes">
+                  <h4>ما يتضمنه الباقة:</h4>
+                  <ul>
+                    {pkg.includes.map((item, idx) => (
+                      <li key={idx}>
+                        <SvgIcon name="check" className="check-icon" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary btn-block package-book-btn"
+                  onClick={() => onNavigate('/designers')}
+                >
+                  احجز الباقة
+                </button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {selectedDesignerModal && (
         <div className="modal-backdrop" onClick={() => setSelectedDesignerModal(null)} role="dialog" aria-modal="true">

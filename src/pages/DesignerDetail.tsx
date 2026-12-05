@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { DESIGNERS } from '../data/designers';
 import BookingForm from '../components/BookingForm';
-import PriceEstimator from '../components/PriceEstimator';
+import AdvancedCostCalculator from '../components/AdvancedCostCalculator';
 import { RoomIllustration } from '../components/RoomIllustration';
 import { SvgIcon } from '../components/SvgIcon';
 import { WorksGallery } from '../components/WorksGallery';
@@ -145,6 +145,42 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
               <BookingForm designerName={designer.name} />
             </section>
 
+            <section className="detail-panel">
+              <h2>خدمة غرفة واحدة</h2>
+              <p className="detail-panel-text">
+                تصميم وتشطيب غرفة واحدة بخدمة سريعة واحترافية
+              </p>
+              <div className="single-room-options">
+                {[
+                  { type: 'غرفة نوم', price: 15000, icon: 'bed' },
+                  { type: 'غرفة معيشة', price: 25000, icon: 'sofa' },
+                  { type: 'مطبخ', price: 30000, icon: 'kitchen' },
+                  { type: 'حمام', price: 20000, icon: 'bath' }
+                ].map((room) => (
+                  <button
+                    key={room.type}
+                    type="button"
+                    className="single-room-option"
+                    onClick={() => {
+                      alert(`تم اختيار خدمة ${room.type}\nالسعر: ${room.price.toLocaleString('ar-EG')} ج.م\nسيتم التواصل معك لتأكيد الطلب`);
+                    }}
+                  >
+                    <div className="room-type">{room.type}</div>
+                    <div className="room-price">{room.price.toLocaleString('ar-EG')} ج.م</div>
+                    <div className="room-badge">خدمة سريعة</div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="detail-panel">
+              <h2>حاسبة التكلفة التفصيلية</h2>
+              <p className="detail-panel-text">
+                احسب تكلفة مشروعك بدقة مع تفاصيل كل عنصر من عناصر التكلفة
+              </p>
+              <AdvancedCostCalculator pricePerSqm={designer.pricePerSqm} designerName={designer.name} />
+            </section>
+
             <section className="detail-panel works-panel" aria-labelledby="works-heading">
               <h2 id="works-heading">أعمال سابقة</h2>
               <p className="detail-panel-text">
@@ -155,7 +191,7 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
           </div>
 
           <aside className="detail-side">
-            <PriceEstimator
+            <AdvancedCostCalculator
               pricePerSqm={designer.pricePerSqm}
               designerName={designer.name}
             />

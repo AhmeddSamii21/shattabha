@@ -14,6 +14,7 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
   const [maxBudget, setMaxBudget] = useState(3000);
   const [sortBy, setSortBy] = useState('rating');
   const [selectedMinRating, setSelectedMinRating] = useState('');
+  const [deliveryTimeFilter, setDeliveryTimeFilter] = useState<'الكل' | 'عادي' | 'مستعجل'>('الكل');
   const [selectedDesignerModal, setSelectedDesignerModal] = useState<Designer | null>(null);
 
   useEffect(() => {
@@ -54,6 +55,14 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
     if (selectedMinRating) {
       const minR = Number(selectedMinRating.replace('+', ''));
       if (d.rating < minR) return false;
+    }
+    if (deliveryTimeFilter !== 'الكل') {
+      if (deliveryTimeFilter === 'عادي' && d.deliveryTimeUrgent !== undefined && d.deliveryTimeUrgent <= 30) {
+        return false;
+      }
+      if (deliveryTimeFilter === 'مستعجل' && d.deliveryTimeNormal === undefined || d.deliveryTimeNormal > 30) {
+        return false;
+      }
     }
     return true;
   }).sort((a, b) => {
@@ -131,6 +140,20 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
                 <option value="4.5">4.5+</option>
                 <option value="4.7">4.7+</option>
                 <option value="4.9">4.9+</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="filter-delivery-time">زمن التنفيذ</label>
+              <select
+                id="filter-delivery-time"
+                value={deliveryTimeFilter}
+                onChange={(e) => setDeliveryTimeFilter(e.target.value as any)}
+                className="filter-select"
+              >
+                <option value="الكل">الكل</option>
+                <option value="عادي">عادي</option>
+                <option value="مستعجل">مستعجل</option>
               </select>
             </div>
           </aside>

@@ -77,6 +77,53 @@ export const SvgIcon: React.FC<{ name: string; className?: string }> = ({ name, 
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
         </svg>
       );
+    case 'bed':
+      return (
+        <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 20h20"></path>
+          <path d="M6 20v-4"></path>
+          <path d="M10 20v-4"></path>
+          <path d="M14 20v-4"></path>
+          <path d="M18 20v-4"></path>
+          <path d="M2 16l4-4 4 4"></path>
+          <path d="M10 12l4-4 4 4"></path>
+          <path d="M18 8l4-4"></path>
+        </svg>
+      );
+    case 'sofa':
+      return (
+        <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 12h20"></path>
+          <path d="M2 12v4h20v-4"></path>
+          <path d="M2 12V8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4"></path>
+          <path d="M6 8v4"></path>
+          <path d="M10 8v4"></path>
+          <path d="M14 8v4"></path>
+          <path d="M18 8v4"></path>
+        </svg>
+      );
+    case 'kitchen':
+      return (
+        <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 12h20"></path>
+          <path d="M2 12v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7"></path>
+          <path d="M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"></path>
+          <path d="M6 12v4"></path>
+          <path d="M10 12v4"></path>
+          <path d="M14 12v4"></path>
+          <path d="M18 12v4"></path>
+        </svg>
+      );
+    case 'bath':
+      return (
+        <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 8h20"></path>
+          <path d="M2 8v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8"></path>
+          <path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"></path>
+          <path d="M9 14v2"></path>
+          <path d="M15 14v2"></path>
+        </svg>
+      );
     case 'calendar':
       return (
         <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
