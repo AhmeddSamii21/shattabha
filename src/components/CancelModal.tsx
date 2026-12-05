@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Booking } from '../pages/MyBookings';
 import { SvgIcon } from './SvgIcon';
+import { useI18n } from '../i18n';
 
 interface CancelModalProps {
   booking: Booking | null;
@@ -10,26 +11,9 @@ interface CancelModalProps {
   onConfirm: () => void;
 }
 
-const formatPrice = (price: number): string => price.toLocaleString('ar-EG');
-
-const formatArea = (area: string): string => {
-  const number = Number(area);
-  if (!Number.isFinite(number) || number <= 0) return 'غير محدد';
-  return `${number.toLocaleString('ar-EG')} م²`;
-};
-
-const formatDate = (value: string): string => {
-  if (!value) return 'غير محدد';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('ar-EG', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
-};
-
 export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModalProps) => {
+  const { t, designer, style, city, formatArea, date, money } = useI18n();
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -74,46 +58,46 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
           type="button"
           className="modal-close-btn"
           onClick={onClose}
-          aria-label="إغلاق النافذة"
+          aria-label={t('إغلاق النافذة', 'Close window')}
         >
           <SvgIcon name="x" className="icon" />
-          <span>إغلاق</span>
+          <span>{t('إغلاق', 'Close')}</span>
         </button>
 
         <div className="modal-header">
-          <h2 id="cancel-modal-title">إلغاء الحجز</h2>
-          <p className="modal-subtitle">هل أنت متأكد من إلغاء هذا الحجز؟</p>
+          <h2 id="cancel-modal-title">{t('إلغاء الحجز', 'Cancel Booking')}</h2>
+          <p className="modal-subtitle">{t('هل أنت متأكد من إلغاء هذا الحجز؟', 'Are you sure you want to cancel this booking?')}</p>
         </div>
 
         <div className="modal-body">
           <div className="cancel-summary">
             <div className="summary-section">
-              <h4>ملخص الحجز</h4>
+              <h4>{t('ملخص الحجز', 'Booking Summary')}</h4>
               <div className="summary-details">
                 <div className="summary-row">
-                  <span className="summary-label">المصمم</span>
-                  <span className="summary-value">{booking.designerName}</span>
+                  <span className="summary-label">{t('المصمم', 'Designer')}</span>
+                  <span className="summary-value">{designer(booking.designerName)}</span>
                 </div>
                 <div className="summary-row">
-                  <span className="summary-label">النمط</span>
-                  <span className="summary-value">{booking.style}</span>
+                  <span className="summary-label">{t('النمط', 'Style')}</span>
+                  <span className="summary-value">{style(booking.style)}</span>
                 </div>
                 <div className="summary-row">
-                  <span className="summary-label">المدينة</span>
-                  <span className="summary-value">{booking.city}</span>
+                  <span className="summary-label">{t('المدينة', 'City')}</span>
+                  <span className="summary-value">{city(booking.city)}</span>
                 </div>
                 <div className="summary-row">
-                  <span className="summary-label">المساحة</span>
+                  <span className="summary-label">{t('المساحة', 'Area')}</span>
                   <span className="summary-value">{formatArea(booking.area)}</span>
                 </div>
                 <div className="summary-row">
-                  <span className="summary-label">التاريخ</span>
-                  <span className="summary-value">{formatDate(booking.date)}</span>
+                  <span className="summary-label">{t('التاريخ', 'Date')}</span>
+                  <span className="summary-value">{date(booking.date)}</span>
                 </div>
                 <div className="summary-row price-row">
-                  <span className="summary-label">المبلغ الإجمالي</span>
+                  <span className="summary-label">{t('المبلغ الإجمالي', 'Total Amount')}</span>
                   <span className="summary-value price">
-                    {booking.totalPrice > 0 ? `${formatPrice(booking.totalPrice)} ج.م` : 'غير محدد'}
+                    {booking.totalPrice > 0 ? money(booking.totalPrice) : t('غير محدد', 'Not specified')}
                   </span>
                 </div>
               </div>
@@ -124,8 +108,8 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
                 <SvgIcon name="alert" className="icon" />
               </div>
               <div className="warning-text">
-                <h4>تنبيه</h4>
-                <p>سيتم حذف هذا الحجز نهائياً من قائمة حجوزاتك.</p>
+                <h4>{t('تنبيه', 'Warning')}</h4>
+                <p>{t('سيتم حذف هذا الحجز نهائياً من قائمة حجوزاتك.', 'This booking will be permanently removed from your bookings list.')}</p>
               </div>
             </div>
           </div>
@@ -133,10 +117,10 @@ export const CancelModal = ({ booking, isOpen, onClose, onConfirm }: CancelModal
 
         <div className="modal-footer modal-actions">
           <button type="button" className="btn btn-outline btn-block" onClick={onClose}>
-            تراجع
+            {t('تراجع', 'Go Back')}
           </button>
           <button type="button" className="btn btn-danger btn-block" onClick={handleConfirm}>
-            تأكيد الإلغاء
+            {t('تأكيد الإلغاء', 'Confirm Cancellation')}
           </button>
         </div>
       </div>

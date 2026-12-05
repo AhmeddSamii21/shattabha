@@ -8,6 +8,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('shattabha-lang');
+          var isEn = stored === 'en';
+          document.documentElement.lang = isEn ? 'en' : 'ar';
+          document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        } catch (e) {
+          /* keep the default Arabic/RTL document */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

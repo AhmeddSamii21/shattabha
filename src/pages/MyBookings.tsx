@@ -3,6 +3,7 @@ import { DESIGNERS } from '../data/designers';
 import { SvgIcon } from '../components/SvgIcon';
 import { CancelModal } from '../components/CancelModal';
 import { POINTS_EVENT_NAME, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, getPointsBalance, getRewardProgress } from '../utils/points';
+import { useI18n } from '../i18n';
 
 const STORAGE_KEY = 'shattabha-bookings';
 
@@ -100,25 +101,6 @@ const readStoredBookings = (): unknown[] => {
   }
 };
 
-const formatPrice = (price: number): string => price.toLocaleString('ar-EG');
-
-const formatArea = (area: string): string => {
-  const number = Number(area);
-  if (!Number.isFinite(number) || number <= 0) return 'غير محدد';
-  return `${number.toLocaleString('ar-EG')} م²`;
-};
-
-const formatDate = (value: string): string => {
-  if (!value) return 'غير محدد';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('ar-EG', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
-};
-
 const getStatusClass = (status: string): string => {
   if (status === 'قيد الانتظار' || status === 'معلق') return 'status-badge status-pending';
   if (status === 'ملغي' || status === 'ملغى') return 'status-badge status-cancelled';
@@ -131,6 +113,7 @@ interface MyBookingsProps {
 }
 
 export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
+  const { t, city, style, designer, status, formatArea, date, money } = useI18n();
   const [bookings, setBookings] = useState<Booking[]>(() => normalizeBookings(readStoredBookings()));
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
   const [pointsBalance, setPointsBalance] = useState<number>(() => getPointsBalance());
@@ -194,8 +177,8 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
     <div className="my-bookings-page">
       <div className="container">
         <div className="page-header reveal">
-          <h2>حجوزاتي</h2>
-          <p>تابع كل حجوزاتك مع المصممين المعتمدين وأدرها من مكان واحد</p>
+          <h2>{t('حجوزاتي', 'My Bookings')}</h2>
+          <p>{t('تابع كل حجوزاتك مع المصممين المعتمدين وأدرها من مكان واحد', 'Track all your bookings with certified designers and manage them in one place.')}</p>
         </div>
 
         <section className="points-panel reveal reveal-delay-1">
@@ -203,15 +186,25 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
             <SvgIcon name="award" className="icon" />
           </div>
           <div className="points-panel-info">
-            <h3>نقاط شطّبها</h3>
-            <p className="points-balance">{pointsBalance} نقطة</p>
+            <h3>{t('نقاط شطّبها', 'Shattabha Points')}</h3>
+            <p className="points-balance">{t(`${pointsBalance} نقطة`, `${pointsBalance} points`)}</p>
           </div>
           <div className="points-panel-reward">
-            <p>الخصم القادم: عند وصول رصيدك إلى {REWARD_THRESHOLD} نقطة تحصل على خصم {REWARD_DISCOUNT_EGP} ج.م على الحجز التالي.</p>
+            <p>
+              {t(
+                `الخصم القادم: عند وصول رصيدك إلى ${REWARD_THRESHOLD} نقطة تحصل على خصم ${REWARD_DISCOUNT_EGP} ج.م على الحجز التالي.`,
+                `Next reward: when your balance reaches ${REWARD_THRESHOLD} points you get a ${REWARD_DISCOUNT_EGP} EGP discount on your next booking.`
+              )}
+            </p>
             {rewardProgress.isRedeemable ? (
-              <span className="points-reward-ready">خصم {REWARD_DISCOUNT_EGP} ج.م جاهز الآن</span>
+              <span className="points-reward-ready">{t(`خصم ${REWARD_DISCOUNT_EGP} ج.م جاهز الآن`, `${REWARD_DISCOUNT_EGP} EGP discount ready now`)}</span>
             ) : (
-              <span className="points-reward-pending">تبقى {rewardProgress.pointsNeeded} نقطة حتى خصم {REWARD_DISCOUNT_EGP} ج.م</span>
+              <span className="points-reward-pending">
+                {t(
+                  `تبقى ${rewardProgress.pointsNeeded} نقطة حتى خصم ${REWARD_DISCOUNT_EGP} ج.م`,
+                  `${rewardProgress.pointsNeeded} points left until a ${REWARD_DISCOUNT_EGP} EGP discount`
+                )}
+              </span>
             )}
           </div>
         </section>
@@ -221,10 +214,10 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
             <div className="empty-icon-wrap">
               <SvgIcon name="calendar" className="empty-svg" />
             </div>
-            <h3>لا توجد حجوزات بعد</h3>
-            <p>لم تقم بإجراء أي حجوزات بعد. ابدأ رحلتك في تصميم منزلك الآن.</p>
+            <h3>{t('لا توجد حجوزات بعد', 'No bookings yet')}</h3>
+            <p>{t('لم تقم بإجراء أي حجوزات بعد. ابدأ رحلتك في تصميم منزلك الآن.', 'You have not made any bookings yet. Start your home design journey now.')}</p>
             <button type="button" className="btn btn-primary" onClick={goToDesigners}>
-              تصفح استوديوهات التصميم
+              {t('تصفح استوديوهات التصميم', 'Browse Design Studios')}
             </button>
           </div>
         ) : (
@@ -250,66 +243,66 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                       <SvgIcon name="calendar" className="icon" />
                     </span>
                     <div className="booking-card-title">
-                      <h3>{booking.designerName}</h3>
+                      <h3>{designer(booking.designerName)}</h3>
                       <div className="booking-meta">
-                        <span className="tag">{booking.style}</span>
+                        <span className="tag">{style(booking.style)}</span>
                         <span className="area-tag booking-city">
                           <SvgIcon name="map-pin" className="sm-icon" />
-                          {booking.city}
+                          {city(booking.city)}
                         </span>
                       </div>
                     </div>
                   </div>
                   {isVisit ? (
-                    <span className="status-badge status-completed">معاينة مجانية — بدون تكلفة</span>
+                    <span className="status-badge status-completed">{t('معاينة مجانية — بدون تكلفة', 'Free site visit — no cost')}</span>
                   ) : (
-                    <span className={getStatusClass(booking.status)}>{booking.status}</span>
+                    <span className={getStatusClass(booking.status)}>{status(booking.status)}</span>
                   )}
                 </div>
 
                 <div className="booking-details">
                   <div className="booking-detail">
-                    <span className="booking-detail-label">المساحة</span>
+                    <span className="booking-detail-label">{t('المساحة', 'Area')}</span>
                     <span className="booking-detail-value">{formatArea(booking.area)}</span>
                   </div>
                   <div className="booking-detail">
-                    <span className="booking-detail-label">التاريخ</span>
+                    <span className="booking-detail-label">{t('التاريخ', 'Date')}</span>
                     <span className="booking-detail-value">
-                      {formatDate(booking.date)}
+                      {date(booking.date)}
                       {booking.visitTime ? ` - ${booking.visitTime}` : ''}
                     </span>
                   </div>
                   {booking.totalPrice > 0 ? (
                     <>
                       <div className="booking-detail">
-                        <span className="booking-detail-label">المبلغ الإجمالي</span>
+                        <span className="booking-detail-label">{t('المبلغ الإجمالي', 'Total Amount')}</span>
                         <span className="booking-detail-value price">
-                          {formatPrice(booking.totalPrice)} ج.م
+                          {money(booking.totalPrice)}
                         </span>
                       </div>
                       {discountAmount > 0 && (
                         <div className="booking-detail">
-                          <span className="booking-detail-label">خصم نقاط</span>
+                          <span className="booking-detail-label">{t('خصم نقاط', 'Points Discount')}</span>
                           <span className="booking-detail-value price">
-                            - {formatPrice(discountAmount)} ج.م
+                            - {money(discountAmount)}
                           </span>
                         </div>
                       )}
                       <div className="booking-detail">
-                        <span className="booking-detail-label">الإجمالي النهائي</span>
+                        <span className="booking-detail-label">{t('الإجمالي النهائي', 'Final Total')}</span>
                         <span className="booking-detail-value price">
-                          {formatPrice(finalTotal)} ج.م
+                          {money(finalTotal)}
                         </span>
                       </div>
                     </>
                   ) : (
                     <div className="booking-detail">
-                      <span className="booking-detail-label">المبلغ الإجمالي</span>
-                      <span className="booking-detail-value price">بدون تكلفة</span>
+                      <span className="booking-detail-label">{t('المبلغ الإجمالي', 'Total Amount')}</span>
+                      <span className="booking-detail-value price">{t('بدون تكلفة', 'No cost')}</span>
                     </div>
                   )}
                   <div className="booking-detail">
-                    <span className="booking-detail-label">رقم الهاتف</span>
+                    <span className="booking-detail-label">{t('رقم الهاتف', 'Phone Number')}</span>
                     <span className="booking-detail-value">{booking.phone}</span>
                   </div>
                 </div>
@@ -320,7 +313,7 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                     className="btn btn-danger btn-sm"
                     onClick={() => setBookingToCancel(booking)}
                   >
-                    إلغاء الحجز
+                    {t('إلغاء الحجز', 'Cancel Booking')}
                   </button>
                 </div>
               </article>

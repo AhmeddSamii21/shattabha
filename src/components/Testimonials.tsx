@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../i18n';
 
 interface Testimonial {
   clientName: string;
@@ -7,7 +8,15 @@ interface Testimonial {
   style: string;
   rating: number; // 4.5 or 5
   quote: string;
+  quoteEn: string;
 }
+
+const CLIENT_EN: Record<string, string> = {
+  'أحمد': 'Ahmed',
+  'سارة': 'Sara',
+  'محمد': 'Mohamed',
+  'مريم': 'Mariam'
+};
 
 const testimonials: Testimonial[] = [
   {
@@ -16,7 +25,8 @@ const testimonials: Testimonial[] = [
     designerName: 'استوديو بيتك',
     style: 'مودرن',
     rating: 5,
-    quote: 'تصميم أنيق وعصري بما كنت أطمح إليه، والمصمم التقط كل تفاصيلي بسرعة وبدون تعقيدات.'
+    quote: 'تصميم أنيق وعصري بما كنت أطمح إليه، والمصمم التقط كل تفاصيلي بسرعة وبدون تعقيدات.',
+    quoteEn: 'An elegant, modern design exactly as I had hoped, and the designer captured every detail quickly and without complications.'
   },
   {
     clientName: 'سارة',
@@ -24,7 +34,8 @@ const testimonials: Testimonial[] = [
     designerName: 'لمسة للتصميم الداخلي',
     style: 'كلاسيك',
     rating: 4.5,
-    quote: 'كلاسيك فاخر بفخامة تفوق التوقعات، إجراءات الحجز كانت سلسة والمصمم متعاون جداً.'
+    quote: 'كلاسيك فاخر بفخامة تفوق التوقعات، إجراءات الحجز كانت سلسة والمصمم متعاون جداً.',
+    quoteEn: 'Luxurious classic beyond expectations. The booking process was smooth and the designer was very cooperative.'
   },
   {
     clientName: 'محمد',
@@ -32,7 +43,8 @@ const testimonials: Testimonial[] = [
     designerName: 'دار الديكور',
     style: 'نيوكلاسيك',
     rating: 5,
-    quote: 'تصميم يوازن بين التراث والعصرية، التواصل كان ممتاز وفهموا الهدف من أول مرة.'
+    quote: 'تصميم يوازن بين التراث والعصرية، التواصل كان ممتاز وفهموا الهدف من أول مرة.',
+    quoteEn: 'A design balancing heritage and modernity. Communication was excellent and they understood the goal from the first time.'
   },
   {
     clientName: 'مريم',
@@ -40,11 +52,14 @@ const testimonials: Testimonial[] = [
     designerName: 'سكن ستوديو',
     style: 'مينيمال',
     rating: 4.5,
-    quote: 'المساحة أصبحت أكبر وأكثر هدوءاً، تجربة الحجز خالية من التعقيدات والمصمم متعاون جداً.'
+    quote: 'المساحة أصبحت أكبر وأكثر هدوءاً، تجربة الحجز خالية من التعقيدات والمصمم متعاون جداً.',
+    quoteEn: 'The space became larger and calmer. The booking experience was hassle-free and the designer was very cooperative.'
   }
 ];
 
 export const Testimonials: React.FC = () => {
+  const { isEn, t, city, style, designer } = useI18n();
+
   return (
     <section className="section" style={{
       padding: '56px 0',
@@ -54,8 +69,7 @@ export const Testimonials: React.FC = () => {
       <div style={{
         marginInline: 'auto',
         maxWidth: 1180,
-        width: '100%',
-        direction: 'rtl'
+        width: '100%'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h2 style={{
@@ -65,26 +79,26 @@ export const Testimonials: React.FC = () => {
             color: '#201520',
             marginBottom: '10px'
           }}>
-            آراء عملائنا
+            {t('آراء عملائنا', 'What Our Clients Say')}
           </h2>
           <p style={{
             fontSize: '16px',
             color: '#66586a',
             lineHeight: 1.75
           }}>
-            ما يقوله عملاؤنا عن تجربتهم في التصميم والحجز
+            {t('ما يقوله عملاؤنا عن تجربتهم في التصميم والحجز', 'What our clients say about their design and booking experience')}
           </p>
         </div>
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
           gap: '24px'
         }}>
 
-          {testimonials.map((t) => (
+          {testimonials.map((item) => (
             <article
-              key={t.clientName}
+              key={item.clientName}
               style={{
                 background: 'rgba(255, 255, 255, 0.72)',
                 backdropFilter: 'blur(14px)',
@@ -93,8 +107,7 @@ export const Testimonials: React.FC = () => {
                 borderRadius: '24px',
                 padding: '28px 20px',
                 boxShadow: '0 2px 8px rgba(70,20,55,0.04), 0 16px 32px -16px rgba(70,20,55,0.18)',
-                transition: 'transform .25s ease, box-shadow .25s ease',
-                direction: 'rtl'
+                transition: 'transform .25s ease, box-shadow .25s ease'
               }}
             >
               <div style={{
@@ -107,12 +120,12 @@ export const Testimonials: React.FC = () => {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '16px', fontWeight: 800, color: '#201520' }}>
-                    {t.clientName}
+                    {isEn ? CLIENT_EN[item.clientName] ?? item.clientName : item.clientName}
                   </span>
-                  <span style={{ fontSize: '12px', color: '#66586a', fontWeight: 600 }}>{t.city}</span>
+                  <span style={{ fontSize: '12px', color: '#66586a', fontWeight: 600 }}>{city(item.city)}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '2px' }}>
-                  {Array.from({ length: t.rating === 5 ? 5 : 4 }, (_, i) => (
+                  {Array.from({ length: item.rating === 5 ? 5 : 4 }, (_, i) => (
                     <span key={i}
                       style={{ width: '14px', height: '14px', color: '#f5a623', flexShrink: 0, display: 'block' }}
                     >★</span>
@@ -126,9 +139,9 @@ export const Testimonials: React.FC = () => {
                 color: '#66586a',
                 margin: '0 auto',
                 maxWidth: '90%',
-                textAlign: 'right'
+                textAlign: 'start'
               }}>
-                {t.quote}
+                {isEn ? item.quoteEn : item.quote}
               </p>
 
               <div style={{
@@ -140,10 +153,10 @@ export const Testimonials: React.FC = () => {
                 justifyContent: 'space-between'
               }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#66586a' }}>
-                  {t.designerName}
+                  {designer(item.designerName)}
                 </span>
                 <span style={{ fontSize: '12px', color: '#66586a', fontWeight: 600 }}>
-                  {t.style}
+                  {style(item.style)}
                 </span>
               </div>
             </article>
@@ -153,3 +166,5 @@ export const Testimonials: React.FC = () => {
     </section>
   );
 };
+
+export default Testimonials;

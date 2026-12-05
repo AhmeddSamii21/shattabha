@@ -7,6 +7,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BubblesBackground } from './components/BubblesBackground';
 import type { MaterialTier } from './data/materials';
+import { useI18n } from './i18n';
 import React from 'react';
 
 interface AppProps {
@@ -21,6 +22,7 @@ const normalizeRoute = (hash: string): string => {
 };
 
 export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
+  const { isEn } = useI18n();
   const [currentRoute, setCurrentRoute] = React.useState<string>(normalizeRoute(initialRoute));
   const [materialTier, setMaterialTier] = React.useState<MaterialTier>('عادي');
 
@@ -44,7 +46,7 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
   const isMaterials = currentRoute === '/materials' || currentRoute.startsWith('/materials?');
 
   return (
-    <div className="app-root">
+    <div className="app-root" dir={isEn ? 'ltr' : 'rtl'}>
       <BubblesBackground />
       <Navbar currentRoute={currentRoute} onNavigate={navigate} />
       <main className="page-content">

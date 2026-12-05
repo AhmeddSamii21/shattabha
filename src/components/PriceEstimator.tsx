@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useI18n } from '../i18n';
 
 interface PriceEstimatorProps {
   pricePerSqm?: number;
@@ -7,12 +8,13 @@ interface PriceEstimatorProps {
   onPriceChange?: (price: number) => void;
 }
 
-const PriceEstimator = ({ 
-  pricePerSqm = 0, 
-  designerName, 
+const PriceEstimator = ({
+  pricePerSqm = 0,
+  designerName,
   area: initialArea,
-  onPriceChange 
+  onPriceChange
 }: PriceEstimatorProps) => {
+  const { t, num, money } = useI18n();
   const [area, setArea] = useState<string>(initialArea?.toString() || '');
   const [estimatedPrice, setEstimatedPrice] = useState<number>(0);
 
@@ -46,60 +48,56 @@ const PriceEstimator = ({
     }
   };
 
-  const formatPrice = (price: number): string => {
-    return price.toLocaleString('ar-EG', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
-  };
-
   return (
     <div className="price-estimator">
       <div className="estimator-header">
-        <h3>مُقدر التكلفة</h3>
+        <h3>{t('مُقدر التكلفة', 'Cost Estimator')}</h3>
         {designerName && (
-          <p className="designer-name">لـ: {designerName}</p>
+          <p className="designer-name">{t('لـ:', 'For:')} {designerName}</p>
         )}
       </div>
-      
+
       <div className="estimator-input-group">
-        <label htmlFor="area-input">المساحة بالمتر المربع</label>
+        <label htmlFor="area-input">{t('المساحة بالمتر المربع', 'Area (m²)')}</label>
         <div className="input-with-icon">
           <input
             id="area-input"
             type="text"
             value={area}
             onChange={(e) => handleAreaChange(e.target.value)}
-            placeholder="أدخل المساحة"
+            placeholder={t('أدخل المساحة', 'Enter the area')}
             className="field-control"
           />
-          <span className="unit">م²</span>
+          <span className="unit">{t('م²', 'm²')}</span>
         </div>
       </div>
 
       <div className="estimator-result">
         <div className="result-label">
-          {area && parseFloat(area) > 0 ? 'التكلفة التقديرية' : 'أدخل المساحة'}
+          {area && parseFloat(area) > 0 ? t('التكلفة التقديرية', 'Estimated Cost') : t('أدخل المساحة', 'Enter the area')}
         </div>
         <div className="result-value">
           {area && parseFloat(area) > 0 ? (
-            <>
-              <span className="currency">جنيه</span>
-              <span className="amount">{formatPrice(estimatedPrice)}</span>
-            </>
+            <span className="amount">{money(estimatedPrice)}</span>
           ) : (
             <span className="placeholder">-</span>
           )}
         </div>
-        
+
         {pricePerSqm > 0 && area && parseFloat(area) > 0 && (
           <div className="calculation-note">
-            {formatPrice(parseFloat(area))} م² × {formatPrice(pricePerSqm)} جنيه/م²
+            {t(
+              `${num(parseFloat(area))} م² × ${num(pricePerSqm)} جنيه/م²`,
+              `${num(parseFloat(area))} m² × ${num(pricePerSqm)} EGP/m²`
+            )}
           </div>
         )}
-        
+
         <div className="disclaimer">
-          ملاحظة: هذه التكلفة تقديرية وقد تتغير بناءً على متطلبات المشروع الخاصة
+          {t(
+            'ملاحظة: هذه التكلفة تقديرية وقد تتغير بناءً على متطلبات المشروع الخاصة',
+            'Note: this cost is an estimate and may change based on the project’s specific requirements.'
+          )}
         </div>
       </div>
     </div>

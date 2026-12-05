@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useI18n } from '../i18n';
 
 const toggleExpand = (expandedIds: number[], id: number): number[] => {
   if (expandedIds.includes(id)) return expandedIds.filter((i) => i !== id);
@@ -39,6 +40,7 @@ const faqItems = [
 ];
 
 export const FAQ: React.FC = () => {
+  const { t, faq } = useI18n();
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
 
   return (
@@ -64,11 +66,13 @@ export const FAQ: React.FC = () => {
             color: '#201520',
             marginBottom: '10px'
           }}>
-            الأسئلة الشائعة
+            {t('الأسئلة الشائعة', 'Frequently Asked Questions')}
           </h2>
         </div>
         <div style={{ display: 'grid', gap: '24px' }}>
-          {faqItems.map((item) => (
+          {faqItems.map((item) => {
+            const localized = faq(item);
+            return (
             <div
               key={item.id}
               style={{
@@ -115,7 +119,7 @@ export const FAQ: React.FC = () => {
                     lineHeight: 1.6,
                   }}
                 >
-                  {item.question}
+                  {localized.question}
                 </h3>
                 <svg
                   viewBox="0 0 24 24"
@@ -141,12 +145,13 @@ export const FAQ: React.FC = () => {
                       margin: 0,
                     }}
                   >
-                    {item.answer}
+                    {localized.answer}
                   </p>
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

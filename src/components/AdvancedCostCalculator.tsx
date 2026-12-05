@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MaterialTier } from '../data/materials';
+import { useI18n } from '../i18n';
 
 interface AdvancedCostCalculatorProps {
   pricePerSqm: number;
@@ -45,26 +46,13 @@ const INSTALLMENT_OPTIONS: { months: number; interestRate: number }[] = [
   { months: 24, interestRate: 0.05 }
 ];
 
-const formatPrice = (price: number): string => {
-  return price.toLocaleString('ar-EG', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  });
-};
-
-const formatInstallment = (value: number): string => {
-  return value.toLocaleString('ar-EG', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
-};
-
 export const AdvancedCostCalculator = ({
   pricePerSqm,
   designerName,
   materialTier,
   onMaterialTierChange
 }: AdvancedCostCalculatorProps) => {
+  const { t, num, money } = useI18n();
   const [area, setArea] = useState<string>('100');
   const [finishLevel, setFinishLevel] = useState<'اقتصادي' | 'متوسط' | 'فاخر'>('متوسط');
   const [rooms, setRooms] = useState<number>(3);
@@ -123,96 +111,96 @@ export const AdvancedCostCalculator = ({
   return (
     <div className="advanced-cost-calculator">
       <div className="calc-header">
-        <h3>حاسبة التكلفة التفصيلية</h3>
+        <h3>{t('حاسبة التكلفة التفصيلية', 'Detailed Cost Calculator')}</h3>
         {designerName && (
-          <p className="designer-name">لـ: {designerName}</p>
+          <p className="designer-name">{t('لـ:', 'For:')} {designerName}</p>
         )}
       </div>
 
       <div className="calc-inputs">
         <div className="calc-field">
-          <label htmlFor="area">المساحة بالمتر المربع</label>
+          <label htmlFor="area">{t('المساحة بالمتر المربع', 'Area (m²)')}</label>
           <div className="input-with-icon">
             <input
               id="area"
               type="text"
               value={area}
               onChange={(e) => handleAreaChange(e.target.value)}
-              placeholder="أدخل المساحة"
+              placeholder={t('أدخل المساحة', 'Enter the area')}
               className="field-control"
             />
-            <span className="unit">م²</span>
+            <span className="unit">{t('م²', 'm²')}</span>
           </div>
         </div>
 
         <div className="calc-field">
-          <label htmlFor="finish-level">مستوى التشطيب</label>
+          <label htmlFor="finish-level">{t('مستوى التشطيب', 'Finishing Level')}</label>
           <select
             id="finish-level"
             value={finishLevel}
-            onChange={(e) => setFinishLevel(e.target.value as any)}
+            onChange={(e) => setFinishLevel(e.target.value as 'اقتصادي' | 'متوسط' | 'فاخر')}
             className="field-control"
           >
-            <option value="اقتصادي">اقتصادي</option>
-            <option value="متوسط">متوسط</option>
-            <option value="فاخر">فاخر</option>
+            <option value="اقتصادي">{t('اقتصادي', 'Economy')}</option>
+            <option value="متوسط">{t('متوسط', 'Standard')}</option>
+            <option value="فاخر">{t('فاخر', 'Luxury')}</option>
           </select>
         </div>
 
         <div className="calc-field">
-          <label htmlFor="rooms">عدد الغرف</label>
+          <label htmlFor="rooms">{t('عدد الغرف', 'Number of Rooms')}</label>
           <select
             id="rooms"
             value={rooms}
             onChange={(e) => setRooms(Number(e.target.value))}
             className="field-control"
           >
-            {[1, 2, 3, 4, 5, 6].map((num) => (
-              <option key={num} value={num}>{num} غرف</option>
+            {[1, 2, 3, 4, 5, 6].map((roomCount) => (
+              <option key={roomCount} value={roomCount}>{t(`${roomCount} غرف`, `${num(roomCount)} rooms`)}</option>
             ))}
           </select>
         </div>
 
         <div className="calc-field">
-          <label htmlFor="material-tier">مستوى الخامات</label>
+          <label htmlFor="material-tier">{t('مستوى الخامات', 'Material Level')}</label>
           <select
             id="material-tier"
             value={activeMaterialTier}
             onChange={(e) => handleMaterialTierChange(e.target.value as MaterialTier)}
             className="field-control"
           >
-            <option value="عادي">عادي</option>
-            <option value="ممتاز">ممتاز</option>
+            <option value="عادي">{t('عادي', 'Standard')}</option>
+            <option value="ممتاز">{t('ممتاز', 'Premium')}</option>
           </select>
         </div>
       </div>
 
       <div className="calc-breakdown">
-        <h4>تفاصيل التكلفة</h4>
+        <h4>{t('تفاصيل التكلفة', 'Cost Breakdown')}</h4>
         <div className="breakdown-row">
-          <span>تشطيب (المساحة × سعر المتر × مستوى التشطيب)</span>
-          <span>{formatPrice(breakdown.breakdown.تشطيب)} ج.م</span>
+          <span>{t('تشطيب (المساحة × سعر المتر × مستوى التشطيب)', 'Finishing (area × price per m² × finishing level)')}</span>
+          <span>{money(breakdown.breakdown.تشطيب)}</span>
         </div>
         <div className="breakdown-row">
-          <span>أثاث ({rooms} غرف × {formatPrice(FURNITURE_PER_ROOM)} لكل غرفة)</span>
-          <span>{formatPrice(breakdown.breakdown.أثاث)} ج.م</span>
+          <span>{t(`أثاث (${rooms} غرف × ${num(FURNITURE_PER_ROOM)} لكل غرفة)`, `Furniture (${num(rooms)} rooms × ${num(FURNITURE_PER_ROOM)} per room)`)}</span>
+          <span>{money(breakdown.breakdown.أثاث)}</span>
         </div>
         <div className="breakdown-row">
-          <span>إشراف (10% من تشطيب + أثاث)</span>
-          <span>{formatPrice(breakdown.breakdown.إشراف)} ج.م</span>
+          <span>{t('إشراف (10% من تشطيب + أثاث)', 'Supervision (10% of finishing + furniture)')}</span>
+          <span>{money(breakdown.breakdown.إشراف)}</span>
         </div>
         <div className="breakdown-row">
-          <span>خامات (المساحة × سعر المتر × مستوى الخامات)</span>
-          <span>{formatPrice(breakdown.breakdown.خامات)} ج.م</span>
+          <span>{t('خامات (المساحة × سعر المتر × مستوى الخامات)', 'Materials (area × price per m² × material level)')}</span>
+          <span>{money(breakdown.breakdown.خامات)}</span>
         </div>
         <div className="breakdown-row total-row">
-          <span>الإجمالي</span>
-          <span className="total-value">{formatPrice(breakdown.breakdown.total)} ج.م</span>
+          <span>{t('الإجمالي', 'Total')}</span>
+          <span className="total-value">{money(breakdown.breakdown.total)}</span>
         </div>
       </div>
 
       <div className="calc-installments">
-        <h4>الأقساط الشهرية</h4>
+        <h4>{t('الأقساط الشهرية', 'Monthly Installments')}</h4>
         <div className="installments-plans">
           {INSTALLMENT_OPTIONS.map((option) => (
             <button
@@ -221,34 +209,34 @@ export const AdvancedCostCalculator = ({
               className={`installment-plan-btn ${installmentsMonths === option.months ? 'active' : ''}`}
               onClick={() => setInstallmentsMonths(option.months)}
             >
-              {option.months} شهراً
+              {t(`${option.months} شهراً`, `${num(option.months)} months`)}
             </button>
           ))}
         </div>
         <div className="installments-result">
           <div className="installments-row">
-            <span>القسط الشهري</span>
-            <span className="installments-amount">{formatInstallment(installmentAmount)} ج.م</span>
+            <span>{t('القسط الشهري', 'Monthly Installment')}</span>
+            <span className="installments-amount">{money(installmentAmount)}</span>
           </div>
           {selectedInstallment.interestRate > 0 ? (
             <>
               <div className="installments-row">
-                <span>رسوم التسوية (5% من التكلفة)</span>
-                <span>{formatPrice(markupAmount)} ج.م</span>
+                <span>{t('رسوم التسوية (5% من التكلفة)', 'Settlement fee (5% of cost)')}</span>
+                <span>{money(markupAmount)}</span>
               </div>
               <div className="installments-row installments-final">
-                <span>الإجمالي بعد التسوية</span>
-                <span>{formatPrice(Math.round(baseTotal + markupAmount))} ج.م</span>
+                <span>{t('الإجمالي بعد التسوية', 'Total after settlement')}</span>
+                <span>{money(Math.round(baseTotal + markupAmount))}</span>
               </div>
             </>
           ) : (
-            <div className="installments-note">بدون فائدة — أقساط شهرية بدون فائدة على التكلفة الكاملة</div>
+            <div className="installments-note">{t('بدون فائدة — أقساط شهرية بدون فائدة على التكلفة الكاملة', 'No interest — interest-free monthly installments on the full cost')}</div>
           )}
         </div>
       </div>
 
       <div className="calc-disclaimer">
-        ملاحظة: هذه التكلفة تقديرية وقد تتغير بناءً على متطلبات المشروع الخاصة
+        {t('ملاحظة: هذه التكلفة تقديرية وقد تتغير بناءً على متطلبات المشروع الخاصة', 'Note: this cost is an estimate and may change based on the project’s specific requirements.')}
       </div>
     </div>
   );

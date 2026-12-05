@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { awardBookingPoints, getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD } from '../utils/points';
+import { useI18n } from '../i18n';
 
 interface BookingFormData {
   name: string;
@@ -39,6 +40,7 @@ const styles = [
 ];
 
 const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFormProps) => {
+  const { t, city, style } = useI18n();
   const [formData, setFormData] = useState<BookingFormData>({
     name: '',
     phone: '',
@@ -61,37 +63,40 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
     const newErrors: Partial<BookingFormData> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'الاسم مطلوب';
+      newErrors.name = t('الاسم مطلوب', 'Name is required');
     }
 
     const phoneRegex = /^01[0-9]{9}$/;
     if (!formData.phone.trim()) {
-      newErrors.phone = 'رقم الهاتف مطلوب';
+      newErrors.phone = t('رقم الهاتف مطلوب', 'Phone number is required');
     } else if (!phoneRegex.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'صيغة رقم الهاتف غير صحيحة (يجب أن يبدأ بـ 01 ويحتوي على 11 رقم)';
+      newErrors.phone = t(
+        'صيغة رقم الهاتف غير صحيحة (يجب أن يبدأ بـ 01 ويحتوي على 11 رقم)',
+        'Invalid phone format (it must start with 01 and contain 11 digits)'
+      );
     }
 
     if (formData.bookingType === 'حجز') {
       if (!formData.area.trim()) {
-        newErrors.area = 'المساحة مطلوبة';
+        newErrors.area = t('المساحة مطلوبة', 'Area is required');
       } else {
         const areaNum = parseFloat(formData.area);
         if (isNaN(areaNum) || areaNum <= 0) {
-          newErrors.area = 'المساحة يجب أن تكون رقم أكبر من الصفر';
+          newErrors.area = t('المساحة يجب أن تكون رقم أكبر من الصفر', 'Area must be a number greater than zero');
         }
       }
 
       if (!formData.style) {
-        newErrors.style = 'النمط مطلوب';
+        newErrors.style = t('النمط مطلوب', 'Style is required');
       }
     }
 
     if (formData.bookingType === 'معاينة مجانية') {
       if (!formData.preferredDate) {
-        newErrors.preferredDate = 'التاريخ مطلوب';
+        newErrors.preferredDate = t('التاريخ مطلوب', 'Date is required');
       }
       if (!formData.visitTime) {
-        newErrors.visitTime = 'الوقت مطلوب';
+        newErrors.visitTime = t('الوقت مطلوب', 'Time is required');
       }
     }
 
@@ -101,7 +106,7 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -159,11 +164,21 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
     return (
       <div className="booking-success">
         <div className="page-header">
-          <h2>{submittedType === 'معاينة مجانية' ? 'تم حجز زيارة المعاينة بنجاح!' : 'تم الحجز بنجاح!'}</h2>
+          <h2>
+            {submittedType === 'معاينة مجانية'
+              ? t('تم حجز زيارة المعاينة بنجاح!', 'Site visit booked successfully!')
+              : t('تم الحجز بنجاح!', 'Booking confirmed successfully!')}
+          </h2>
           <p>
             {submittedType === 'معاينة مجانية'
-              ? 'تم حفظ طلب زيارة المعاينة المجانية الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد الموعد.'
-              : 'تم حفظ طلب الحجز الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.'}
+              ? t(
+                  'تم حفظ طلب زيارة المعاينة المجانية الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد الموعد.',
+                  'Your free site visit request has been saved. Our team will contact you soon to confirm the appointment.'
+                )
+              : t(
+                  'تم حفظ طلب الحجز الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.',
+                  'Your booking request has been saved. Our team will contact you soon to confirm the details.'
+                )}
           </p>
         </div>
         <button
@@ -173,7 +188,7 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
         >
-          عرض حجوزاتي
+          {t('عرض حجوزاتي', 'View My Bookings')}
         </button>
       </div>
     );
@@ -181,39 +196,39 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
 
   return (
     <form onSubmit={handleSubmit} className="booking-form">
-      <div className="booking-type-toggle" role="group" aria-label="نوع الحجز">
+      <div className="booking-type-toggle" role="group" aria-label={t('نوع الحجز', 'Booking type')}>
         <button
           type="button"
           className={`booking-type-btn ${formData.bookingType === 'حجز' ? 'active' : ''}`}
           onClick={() => setFormData((prev) => ({ ...prev, bookingType: 'حجز' }))}
         >
-          حجز عادي
+          {t('حجز عادي', 'Standard Booking')}
         </button>
         <button
           type="button"
           className={`booking-type-btn ${formData.bookingType === 'معاينة مجانية' ? 'active' : ''}`}
           onClick={() => setFormData((prev) => ({ ...prev, bookingType: 'معاينة مجانية' }))}
         >
-          زيارة معاينة مجانية
+          {t('زيارة معاينة مجانية', 'Free Site Visit')}
         </button>
       </div>
 
       <div className="form-grid">
         <div className="form-group">
-          <label htmlFor="name">الاسم الكامل *</label>
+          <label htmlFor="name">{t('الاسم الكامل *', 'Full Name *')}</label>
           <input
             type="text"
             id="name"
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
             className={`field-control ${errors.name ? 'error' : ''}`}
-            placeholder="أدخل اسمك الكامل"
+            placeholder={t('أدخل اسمك الكامل', 'Enter your full name')}
           />
           {errors.name && <span className="error-text">{errors.name}</span>}
         </div>
 
         <div className="form-group">
-          <label htmlFor="phone">رقم الهاتف *</label>
+          <label htmlFor="phone">{t('رقم الهاتف *', 'Phone Number *')}</label>
           <input
             type="tel"
             id="phone"
@@ -229,30 +244,30 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
         {formData.bookingType === 'حجز' && (
           <>
             <div className="form-group">
-              <label htmlFor="city">المدينة *</label>
+              <label htmlFor="city">{t('المدينة *', 'City *')}</label>
               <select
                 id="city"
                 value={formData.city}
                 onChange={(e) => handleInputChange('city', e.target.value)}
                 className={`field-control ${errors.city ? 'error' : ''}`}
               >
-                <option value="">اختر المدينة</option>
-                {cities.map(city => (
-                  <option key={city} value={city}>{city}</option>
+                <option value="">{t('اختر المدينة', 'Choose a city')}</option>
+                {cities.map((cityValue) => (
+                  <option key={cityValue} value={cityValue}>{city(cityValue)}</option>
                 ))}
               </select>
               {errors.city && <span className="error-text">{errors.city}</span>}
             </div>
 
             <div className="form-group">
-              <label htmlFor="area">المساحة بالمتر المربع *</label>
+              <label htmlFor="area">{t('المساحة بالمتر المربع *', 'Area in Square Meters *')}</label>
               <input
                 type="number"
                 id="area"
                 value={formData.area}
                 onChange={(e) => handleInputChange('area', e.target.value)}
                 className={`field-control ${errors.area ? 'error' : ''}`}
-                placeholder="أدخل المساحة بالمتر المربع"
+                placeholder={t('أدخل المساحة بالمتر المربع', 'Enter the area in square meters')}
                 min="1"
                 step="0.1"
               />
@@ -260,16 +275,16 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
             </div>
 
             <div className="form-group">
-              <label htmlFor="style">نمط التصميم *</label>
+              <label htmlFor="style">{t('نمط التصميم *', 'Design Style *')}</label>
               <select
                 id="style"
                 value={formData.style}
                 onChange={(e) => handleInputChange('style', e.target.value)}
                 className={`field-control ${errors.style ? 'error' : ''}`}
               >
-                <option value="">اختر النمط</option>
-                {styles.map(style => (
-                  <option key={style} value={style}>{style}</option>
+                <option value="">{t('اختر النمط', 'Choose a style')}</option>
+                {styles.map((styleValue) => (
+                  <option key={styleValue} value={styleValue}>{style(styleValue)}</option>
                 ))}
               </select>
               {errors.style && <span className="error-text">{errors.style}</span>}
@@ -278,7 +293,9 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
         )}
 
         <div className="form-group">
-          <label htmlFor="preferredDate">{isVisitBooking ? 'التاريخ المقترح' : 'التاريخ المفضل'}</label>
+          <label htmlFor="preferredDate">
+            {isVisitBooking ? t('التاريخ المقترح', 'Proposed Date') : t('التاريخ المفضل', 'Preferred Date')}
+          </label>
           <input
             type="date"
             id="preferredDate"
@@ -291,7 +308,7 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
 
         {isVisitBooking && (
           <div className="form-group">
-            <label htmlFor="visitTime">الوقت</label>
+            <label htmlFor="visitTime">{t('الوقت', 'Time')}</label>
             <input
               type="time"
               id="visitTime"
@@ -304,24 +321,28 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
         )}
 
         <div className="form-group full-width">
-          <label htmlFor="notes">ملاحظات إضافية</label>
+          <label htmlFor="notes">{t('ملاحظات إضافية', 'Additional Notes')}</label>
           <textarea
             id="notes"
             value={formData.notes}
             onChange={(e) => handleInputChange('notes', e.target.value)}
             className="field-control"
-            placeholder="أي ملاحظات إضافية تود إضافتها..."
+            placeholder={t('أي ملاحظات إضافية تود إضافتها...', 'Any additional notes you would like to add...')}
             rows={4}
           />
         </div>
       </div>
 
-      <button 
-        type="submit" 
+      <button
+        type="submit"
         className="btn btn-primary btn-block"
         disabled={isSubmitting}
       >
-        {isSubmitting ? 'جاري الحجز...' : isVisitBooking ? 'إرسال طلب المعاينة' : 'إرسال طلب الحجز'}
+        {isSubmitting
+          ? t('جاري الحجز...', 'Booking...')
+          : isVisitBooking
+            ? t('إرسال طلب المعاينة', 'Send Site Visit Request')
+            : t('إرسال طلب الحجز', 'Send Booking Request')}
       </button>
     </form>
   );
