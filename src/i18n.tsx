@@ -390,12 +390,89 @@ const FAQ_EN: Record<number, { question: string; answer: string }> = {
   },
   5: {
     question: 'How can I cancel a booking from My Bookings?',
-    answer: 'You can cancel any booking from the “My Bookings” section of your account. Go to the desired booking and choose the cancel option. The amount will be refunded according to the remaining policy, and fees may apply based on the cancellation date.'
+    answer: 'You can cancel any booking from the "My Bookings" section of your account. Go to the desired booking and choose the cancel option. The amount will be refunded according to the remaining policy, and fees may apply based on the cancellation date.'
   },
   6: {
     question: 'Are the prices final?',
     answer: 'No, prices are estimates and may change based on the project specific requirements, material type, finishing area, and other factors. An initial estimate is provided based on the area and the selected designer price per square meter.'
   }
+};
+
+const QUOTE_REQUEST_EN: Record<string, string> = {
+  title: 'Request a Quote',
+  subtitle: 'Tell us about your project and we\'ll connect you with the best designers',
+  projectName: 'Project Name',
+  projectNamePlaceholder: 'e.g., My Dream Villa',
+  area: 'Area (m²)',
+  areaPlaceholder: 'e.g., 150',
+  city: 'City',
+  style: 'Design Style',
+  budget: 'Estimated Budget',
+  budgetPlaceholder: 'e.g., 50,000 EGP',
+  message: 'Project Details',
+  messagePlaceholder: 'Describe your vision, requirements, and any special requests...',
+  submit: 'Send Request',
+  submitting: 'Sending...',
+  success: 'Your quote request has been sent successfully! We\'ll contact you soon.',
+  error: 'Something went wrong. Please try again.'
+};
+
+const DESIGNERS_MAP_EN: Record<string, string> = {
+  title: 'Designers Map',
+  subtitle: 'Find designers near you on the map',
+  search: 'Search designers...',
+  filterByCity: 'Filter by city',
+  allDesigners: 'All Designers',
+  noResults: 'No designers found',
+  loading: 'Loading map...',
+  zoomIn: 'Zoom In',
+  zoomOut: 'Zoom Out',
+  showAll: 'Show All',
+  nearbyDesigners: 'Nearby Designers',
+  noNearby: 'No designers in this area'
+};
+
+const FURNITURE_TRACKING_EN: Record<string, string> = {
+  title: 'Track Your Shipment',
+  subtitle: 'Enter your tracking number to check shipment status',
+  trackingNumber: 'Tracking Number',
+  trackingPlaceholder: 'e.g., SH-1001',
+  track: 'Track Shipment',
+  tracking: 'Tracking',
+  status: 'Status',
+  estimatedDelivery: 'Estimated Delivery',
+  origin: 'Origin',
+  destination: 'Destination',
+  progress: 'Progress',
+  details: 'Details',
+  trackingNumberRequired: 'Please enter a tracking number',
+  notFound: 'No shipment found with this tracking number',
+  demoShipment: 'Demo Shipment',
+  demoStatus: 'In Transit',
+  demoOrigin: 'Cairo Factory',
+  demoDestination: 'Client\'s Home',
+  demoProgress: '75%',
+  demoDetails: 'Your furniture is currently being loaded and will arrive within 3-5 business days.'
+};
+
+const NOTIFICATIONS_EN: Record<string, string> = {
+  title: 'Notifications',
+  subtitle: 'Stay updated with your account activity',
+  all: 'All',
+  unread: 'Unread',
+  noNotifications: 'No notifications yet',
+  markAllRead: 'Mark all as read',
+  notificationSettings: 'Notification Settings',
+  push: 'Push Notifications',
+  email: 'Email Notifications',
+  sms: 'SMS Notifications',
+  save: 'Save Settings',
+  saved: 'Settings saved successfully',
+  trackingUpdates: 'Tracking Updates',
+  bookingConfirmations: 'Booking Confirmations',
+  newMessages: 'New Messages',
+  systemAlerts: 'System Alerts',
+  noUnread: 'No unread notifications'
 };
 
 /* ------------------------------------------------------------------ */
@@ -473,6 +550,10 @@ interface I18nContextValue {
     question: string;
     answer: string;
   };
+  quoteRequest: (key: string) => string;
+  designersMap: (key: string) => string;
+  furnitureTracking: (key: string) => string;
+  notifications: (key: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -577,7 +658,11 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       faq: (item) => {
         if (!isEn) return { question: item.question, answer: item.answer };
         return FAQ_EN[item.id] ?? { question: item.question, answer: item.answer };
-      }
+      },
+      quoteRequest: (key) => (isEn ? QUOTE_REQUEST_EN[key] ?? key : key),
+      designersMap: (key) => (isEn ? DESIGNERS_MAP_EN[key] ?? key : key),
+      furnitureTracking: (key) => (isEn ? FURNITURE_TRACKING_EN[key] ?? key : key),
+      notifications: (key) => (isEn ? NOTIFICATIONS_EN[key] ?? key : key)
     };
   }, [lang]);
 

@@ -3,6 +3,10 @@ import { DesignersList } from './components/DesignersList';
 import { DesignerDetail } from './pages/DesignerDetail';
 import { MyBookings } from './pages/MyBookings';
 import { Materials } from './pages/Materials';
+import { QuoteRequest } from './components/QuoteRequest';
+import { DesignersMap } from './components/DesignersMap';
+import { FurnitureTracking } from './components/FurnitureTracking';
+import { Notifications } from './components/Notifications';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BubblesBackground } from './components/BubblesBackground';
@@ -44,13 +48,25 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
   const isDesignersList = currentRoute === '/designers' || currentRoute.startsWith('/designers?');
   const isMyBookings = currentRoute === '/my-bookings' || currentRoute.startsWith('/my-bookings?');
   const isMaterials = currentRoute === '/materials' || currentRoute.startsWith('/materials?');
+  const isQuoteRequest = currentRoute === '/quote-request';
+  const isDesignersMap = currentRoute === '/map';
+  const isFurnitureTracking = currentRoute === '/tracking';
+  const isNotifications = currentRoute === '/notifications';
 
   return (
     <div className="app-root" dir={isEn ? 'ltr' : 'rtl'}>
       <BubblesBackground />
       <Navbar currentRoute={currentRoute} onNavigate={navigate} />
       <main className="page-content">
-        {isMaterials ? (
+        {isQuoteRequest ? (
+          <QuoteRequest onNavigate={navigate} />
+        ) : isDesignersMap ? (
+          <DesignersMap onNavigate={navigate} />
+        ) : isFurnitureTracking ? (
+          <FurnitureTracking onNavigate={navigate} />
+        ) : isNotifications ? (
+          <Notifications onNavigate={navigate} />
+        ) : isMaterials ? (
           <Materials onAddToCalculator={setMaterialTier} materialTier={materialTier} />
         ) : detailMatch ? (
           <DesignerDetail

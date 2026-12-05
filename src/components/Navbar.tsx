@@ -14,7 +14,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   const isDesigners = currentRoute.startsWith('/designers') || currentRoute.startsWith('#/designers');
   const isMaterials = currentRoute === '/materials' || currentRoute.startsWith('/materials?') || currentRoute.startsWith('#/materials');
   const isBookings = currentRoute.startsWith('/my-bookings') || currentRoute.startsWith('#/my-bookings');
+  const isQuoteRequest = currentRoute === '/quote-request' || currentRoute.startsWith('#/quote-request');
+  const isDesignersMap = currentRoute === '/map' || currentRoute.startsWith('#/map');
+  const isFurnitureTracking = currentRoute === '/tracking' || currentRoute.startsWith('#/tracking');
+  const isNotifications = currentRoute === '/notifications' || currentRoute.startsWith('#/notifications');
   const [pointsBalance, setPointsBalance] = React.useState<number>(() => getPointsBalance());
+  const [unreadCount] = React.useState<number>(() => {
+    try {
+      const stored = localStorage.getItem('shattabha-notifications');
+      if (stored) {
+        return JSON.parse(stored).filter((n: any) => !n.read).length;
+      }
+    } catch {
+      // Ignore errors
+    }
+    return 0;
+  });
 
   React.useEffect(() => {
     const syncPoints = () => setPointsBalance(getPointsBalance());
@@ -66,6 +81,24 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
           >
             {t('حجوزاتي', 'My Bookings')}
           </button>
+          <button
+            className={`nav-pill ${isQuoteRequest ? 'active' : ''}`}
+            onClick={() => onNavigate('/quote-request')}
+          >
+            {t('طلب عرض سعر', 'Request Quote')}
+          </button>
+          <button
+            className={`nav-pill ${isDesignersMap ? 'active' : ''}`}
+            onClick={() => onNavigate('/map')}
+          >
+            {t('خريطة المصممين', 'Designers Map')}
+          </button>
+          <button
+            className={`nav-pill ${isFurnitureTracking ? 'active' : ''}`}
+            onClick={() => onNavigate('/tracking')}
+          >
+            {t('تتبع الشحن', 'Track Shipment')}
+          </button>
         </nav>
 
         <div className="header-actions">
@@ -76,6 +109,26 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
               </svg>
               <span>{t('نقاطي:', 'My Points:')} {num(pointsBalance)}</span>
             </span>
+          </div>
+
+          <div className="notifications-wrap">
+            <button
+              type="button"
+              className={`bell-btn ${isNotifications ? 'active' : ''}`}
+              onClick={() => onNavigate('/notifications')}
+              aria-label={t('الإشعارات', 'Notifications')}
+              aria-describedby="notifications-badge"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              {unreadCount > 0 && (
+                <span className="notifications-badge" id="notifications-badge">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
           </div>
 
           <div className="lang-toggle" role="group" aria-label={t('اختيار اللغة', 'Language selection')}>
