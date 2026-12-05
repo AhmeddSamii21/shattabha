@@ -475,6 +475,83 @@ const NOTIFICATIONS_EN: Record<string, string> = {
   noUnread: 'No unread notifications'
 };
 
+const NOTIFICATIONS_AR: Record<string, string> = {
+  title: 'الإشعارات',
+  subtitle: 'ابق على اطلاع بأنشطة حسابك',
+  all: 'الكل',
+  unread: 'غير مقروء',
+  noNotifications: 'لا توجد إشعارات بعد',
+  markAllRead: 'تحديد الكل كمقروء',
+  notificationSettings: 'إعدادات الإشعارات',
+  push: 'إشعارات الدفع',
+  email: 'إشعارات البريد الإلكتروني',
+  sms: 'إشعارات الرسائل القصيرة',
+  save: 'حفظ الإعدادات',
+  saved: 'تم حفظ الإعدادات بنجاح',
+  trackingUpdates: 'تحديثات التتبع',
+  bookingConfirmations: 'تأكيد الحجز',
+  newMessages: 'رسائل جديدة',
+  systemAlerts: 'تنبيهات النظام',
+  noUnread: 'لا توجد إشعارات غير مقروءة'
+};
+
+const QUOTE_REQUEST_AR: Record<string, string> = {
+  title: 'اطلب عرض سعر',
+  subtitle: 'أخبرنا عن مشروعك وسنربطك بأفضل المصممين',
+  projectName: 'اسم المشروع',
+  projectNamePlaceholder: 'مثال: فيلا أحلامي',
+  area: 'المساحة (م²)',
+  areaPlaceholder: 'مثال: 150',
+  city: 'المدينة',
+  style: 'نمط التصميم',
+  budget: 'الميزانية التقديرية',
+  budgetPlaceholder: 'مثال: 50,000 ج.م',
+  message: 'تفاصيل المشروع',
+  messagePlaceholder: 'صف رؤيتك ومتطلباتك وأي طلبات خاصة...',
+  submit: 'إرسال الطلب',
+  submitting: 'جاري الإرسال...',
+  success: 'تم إرسال طلب عرض السعر بنجاح! سنتواصل معك قريباً.',
+  error: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.'
+};
+
+const DESIGNERS_MAP_AR: Record<string, string> = {
+  title: 'خريطة المصممين',
+  subtitle: 'ابحث عن المصممين حولك على الخريطة',
+  search: 'ابحث عن مصممين...',
+  filterByCity: 'تصفية حسب المدينة',
+  allDesigners: 'جميع المصممين',
+  noResults: 'لم يتم العثور على مصممين',
+  loading: 'جاري تحميل الخريطة...',
+  zoomIn: 'تكبير',
+  zoomOut: 'تصغير',
+  showAll: 'عرض الكل',
+  nearbyDesigners: 'المصممون القريبون',
+  noNearby: 'لا يوجد مصممون في هذه المنطقة'
+};
+
+const FURNITURE_TRACKING_AR: Record<string, string> = {
+  title: 'تتبع شحنتك',
+  subtitle: 'أدخل رقم الشحنة للتحقق من حالة الشحن',
+  trackingNumber: 'رقم الشحنة',
+  trackingPlaceholder: 'مثال: SH-1001',
+  track: 'تتبع الشحنة',
+  tracking: 'التتبع',
+  status: 'الحالة',
+  estimatedDelivery: 'التسليم المتوقع',
+  origin: 'المصدر',
+  destination: 'الوجهة',
+  progress: 'التقدم',
+  details: 'التفاصيل',
+  trackingNumberRequired: 'يرجى إدخال رقم شحنة',
+  notFound: 'لم يتم العثور على شحنة بهذا الرقم',
+  demoShipment: 'شحنة تجريبية',
+  demoStatus: 'في الطريق',
+  demoOrigin: 'مصنع القاهرة',
+  demoDestination: 'منزل العميل',
+  demoProgress: '75%',
+  demoDetails: 'قطع الأثاث الخاصة بك يتم تحميلها حالياً وستصل خلال 3-5 أيام عمل.'
+};
+
 /* ------------------------------------------------------------------ */
 /* Pure lookup helpers                                                 */
 /* ------------------------------------------------------------------ */
@@ -659,10 +736,10 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!isEn) return { question: item.question, answer: item.answer };
         return FAQ_EN[item.id] ?? { question: item.question, answer: item.answer };
       },
-      quoteRequest: (key) => (isEn ? QUOTE_REQUEST_EN[key] ?? key : key),
-      designersMap: (key) => (isEn ? DESIGNERS_MAP_EN[key] ?? key : key),
-      furnitureTracking: (key) => (isEn ? FURNITURE_TRACKING_EN[key] ?? key : key),
-      notifications: (key) => (isEn ? NOTIFICATIONS_EN[key] ?? key : key)
+      quoteRequest: (key) => (isEn ? QUOTE_REQUEST_EN[key] ?? key : QUOTE_REQUEST_AR[key] ?? key),
+      designersMap: (key) => (isEn ? DESIGNERS_MAP_EN[key] ?? key : DESIGNERS_MAP_AR[key] ?? key),
+      furnitureTracking: (key) => (isEn ? FURNITURE_TRACKING_EN[key] ?? key : FURNITURE_TRACKING_AR[key] ?? key),
+      notifications: (key) => (isEn ? NOTIFICATIONS_EN[key] ?? key : NOTIFICATIONS_AR[key] ?? key)
     };
   }, [lang]);
 

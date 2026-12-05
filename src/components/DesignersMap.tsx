@@ -24,7 +24,7 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
   // City options
   const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
 
-  // Sample map coordinates for Cairo area (simplified)
+  // Sample map coordinates for Cairo area (simplified with offsets for each designer)
   const mapCoordinates: Record<string, { x: number; y: number }> = {
     'القاهرة': { x: 50, y: 50 },
     'الجيزة': { x: 30, y: 70 },
@@ -33,6 +33,18 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
     'الشيخ زايد': { x: 70, y: 50 },
     'المعادي': { x: 55, y: 55 },
     'مصر الجديدة': { x: 65, y: 48 }
+  };
+
+  // Add offsets for each designer to prevent overlap
+  const designerOffsets: Record<string, { x: number; y: number }> = {
+    '1': { x: 0, y: 0 },
+    '2': { x: 2, y: -1 },
+    '3': { x: -1, y: 2 },
+    '4': { x: 1, y: 1 },
+    '5': { x: -2, y: -2 },
+    '6': { x: 2, y: 2 },
+    '7': { x: -1, y: -1 },
+    '8': { x: 1, y: -2 }
   };
 
   const handleDesignerClick = (designer: any) => {
@@ -118,13 +130,14 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
               {/* Designer Pins */}
               {filteredDesigners.map((designer) => {
                 const coords = mapCoordinates[designer.city];
+                const offset = designerOffsets[designer.id] || { x: 0, y: 0 };
                 if (!coords) return null;
 
                 return (
                   <g key={designer.id} className="designer-pin" onClick={() => handleDesignerClick(designer)}>
-                    <circle cx={coords.x} cy={coords.y} r="5" fill="#e1251b" opacity="0.8" />
-                    <circle cx={coords.x} cy={coords.y} r="12" fill="#e1251b" opacity="0.2" />
-                    <text x={coords.x} y={coords.y + 4} textAnchor="middle" fontSize="6" fill="#fff" fontWeight="bold">
+                    <circle cx={coords.x + offset.x} cy={coords.y + offset.y} r="5" fill="#e1251b" opacity="0.8" />
+                    <circle cx={coords.x + offset.x} cy={coords.y + offset.y} r="12" fill="#e1251b" opacity="0.2" />
+                    <text x={coords.x + offset.x} y={coords.y + offset.y + 4} textAnchor="middle" fontSize="6" fill="#fff" fontWeight="bold">
                       {designer.rating}
                     </text>
                   </g>

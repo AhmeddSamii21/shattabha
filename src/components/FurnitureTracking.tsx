@@ -12,6 +12,15 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
   const [error, setError] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
+  // 5-stage timeline stages
+  const timelineStages = [
+    { id: 'confirmed', labelEn: 'Order Confirmed', labelAr: 'تم تأكيد الطلب', completed: true, date: '2026-12-01' },
+    { id: 'preparation', labelEn: 'Preparation Complete', labelAr: 'تم التجهيز', completed: true, date: '2026-12-02' },
+    { id: 'shipped', labelEn: 'Shipped', labelAr: 'تم الشحن', completed: true, date: '2026-12-03' },
+    { id: 'transit', labelEn: 'In Transit', labelAr: 'في الطريق', completed: true, date: '2026-12-04' },
+    { id: 'delivered', labelEn: 'Delivered', labelAr: 'تم التسليم', completed: false, date: null }
+  ];
+
   // Demo shipment data
   const demoShipment = {
     trackingNumber: 'SH-1001',
@@ -33,6 +42,8 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
     setTimeout(() => {
       if (trackingNumber.trim().toLowerCase() === 'sh-1001') {
         setShipment(demoShipment);
+      } else if (trackingNumber.trim().toLowerCase() === 'unknown' || !trackingNumber.trim()) {
+        setError(furnitureTracking('notFound'));
       } else {
         setError(furnitureTracking('notFound'));
       }
@@ -101,6 +112,35 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
                 <div className="progress-fill" style={{ width: `${shipment.progress}%` }} />
               </div>
               <p className="progress-text">{shipment.progress}% Complete</p>
+            </div>
+
+            <div className="tracking-timeline">
+              <h3>Shipment Progress</h3>
+              <div className="timeline">
+                {timelineStages.map((stage, index) => {
+                  const isCompleted = stage.completed;
+                  const isCurrent = !isCompleted && index === 3; // Transit is current
+                  const isFuture = !isCompleted && index > 3;
+
+                  return (
+                    <div key={stage.id} className={`timeline-item ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isFuture ? 'future' : ''}`}>
+                      <div className="timeline-marker">
+                        {isCompleted ? (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        ) : (
+                          <div className="timeline-marker-dot" />
+                        )}
+                      </div>
+                      <div className="timeline-content">
+                        <h4>{furnitureTracking(stage.id)}</h4>
+                        {stage.date && <span className="timeline-date">{stage.date}</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="tracking-details">

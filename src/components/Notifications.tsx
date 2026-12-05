@@ -55,6 +55,48 @@ export const Notifications: React.FC<NotificationsProps> = () => {
 
   const unreadCount = notificationsList.filter(n => !n.read).length;
 
+  // Generate sample notifications for demo
+  const generateDemoNotifications = () => {
+    const demoNotifications = [
+      {
+        id: 'notif-demo-1',
+        type: 'booking',
+        title: notifications('bookingConfirmations'),
+        message: 'تم تأكيد حجزك مع استوديو بيتك. سيتم التواصل معك قريباً لتأكيد التفاصيل.',
+        read: false,
+        time: '10:30 AM',
+        timestamp: Date.now() - 3600000
+      },
+      {
+        id: 'notif-demo-2',
+        type: 'tracking',
+        title: notifications('trackingUpdates'),
+        message: 'شحنتك SH-1001 وصلت إلى مرحلة "في الطريق". توقيت التسليم المتوقع: 2026-12-10.',
+        read: true,
+        time: '09:15 AM',
+        timestamp: Date.now() - 7200000
+      },
+      {
+        id: 'notif-demo-3',
+        type: 'system',
+        title: notifications('systemAlerts'),
+        message: 'شكراً لتسجيلك في منصة شطبها! استمتع بتجربة التصميم الداخلي.',
+        read: true,
+        time: 'Yesterday',
+        timestamp: Date.now() - 86400000
+      }
+    ];
+    setNotificationsList(demoNotifications);
+    localStorage.setItem('shattabha-notifications', JSON.stringify(demoNotifications));
+  };
+
+  // Load demo notifications on first visit
+  useEffect(() => {
+    if (notificationsList.length === 0) {
+      generateDemoNotifications();
+    }
+  }, [notificationsList.length]);
+
   const notificationTypes = [
     { id: 'tracking', label: notifications('trackingUpdates'), icon: 'truck' },
     { id: 'booking', label: notifications('bookingConfirmations'), icon: 'calendar' },
