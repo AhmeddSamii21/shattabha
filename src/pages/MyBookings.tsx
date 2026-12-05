@@ -227,9 +227,7 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
               const discountAmount =
                 booking.discountAmount && booking.discountAmount > 0
                   ? booking.discountAmount
-                  : !isVisit && booking.totalPrice > 0 && rewardProgress.isRedeemable
-                    ? rewardProgress.discount
-                    : 0;
+                  : 0;
               const finalTotal = booking.totalPrice > 0 ? Math.max(0, Math.round(booking.totalPrice - discountAmount)) : 0;
 
               return (
@@ -293,6 +291,27 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                         <span className="booking-detail-value price">
                           {money(finalTotal)}
                         </span>
+                      </div>
+                      <div className="booking-detail">
+                        <span className="booking-detail-label">{t('تفاصيل التكلفة', 'Cost Breakdown')}</span>
+                        <div className="breakdown-details">
+                          <div className="breakdown-row">
+                            <span>{t('تشطيب', 'Finishing')}</span>
+                            <span>{money(booking.totalPrice * 0.5)}</span>
+                          </div>
+                          <div className="breakdown-row">
+                            <span>{t('أثاث', 'Furniture')}</span>
+                            <span>{money(booking.totalPrice * 0.125)}</span>
+                          </div>
+                          <div className="breakdown-row">
+                            <span>{t('إشراف', 'Supervision')}</span>
+                            <span>{money(booking.totalPrice * 0.0625)}</span>
+                          </div>
+                          <div className="breakdown-row">
+                            <span>{t('خامات', 'Materials')}</span>
+                            <span>{money(booking.totalPrice * 0.3125)}</span>
+                          </div>
+                        </div>
                       </div>
                     </>
                   ) : (

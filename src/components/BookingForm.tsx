@@ -2,31 +2,6 @@ import { useState } from 'react';
 import { getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, persistPoints, POINTS_EVENT_NAME } from '../utils/points';
 import { useI18n } from '../i18n';
 
-interface BookingFormData {
-  name: string;
-  phone: string;
-  city: string;
-  area: string;
-  style: string;
-  preferredDate: string;
-  notes: string;
-  bookingType: 'حجز' | 'معاينة مجانية';
-  visitTime: string;
-  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
-  rooms?: number;
-  materialTier?: 'عاني' | 'ممتاز';
-}
-
-interface BookingFormProps {
-  designerName?: string;
-  designerPricePerSqm?: number;
-  designerId?: string;
-  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
-  rooms?: number;
-  materialTier?: 'عاني' | 'ممتاز';
-  onSubmit?: (booking: BookingFormData) => void;
-}
-
 const FINISH_RATES: Record<string, number> = {
   'اقتصادي': 0.3,
   'متوسط': 0.5,
@@ -58,6 +33,31 @@ const getBookingTotal = (
   return Math.round(finishingCost + furnitureCost + supervisionCost + materialsCost);
 };
 
+interface BookingFormData {
+  name: string;
+  phone: string;
+  city: string;
+  area: string;
+  style: string;
+  preferredDate: string;
+  notes: string;
+  bookingType: 'حجز' | 'معاينة مجانية';
+  visitTime: string;
+  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
+  rooms?: number;
+  materialTier?: 'عاني' | 'ممتاز';
+}
+
+interface BookingFormProps {
+  designerName?: string;
+  designerPricePerSqm?: number;
+  designerId?: string;
+  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
+  rooms?: number;
+  materialTier?: 'عاني' | 'ممتاز';
+  onSubmit?: (booking: BookingFormData) => void;
+}
+
 const cities = [
   'القاهرة',
   'الجيزة',
@@ -85,7 +85,7 @@ const BookingForm = ({
   materialTier = 'عاني',
   onSubmit
 }: BookingFormProps) => {
-  const { t, city, style } = useI18n();
+  const { t, city, style, money } = useI18n();
   const [formData, setFormData] = useState<BookingFormData>({
     name: '',
     phone: '',
@@ -402,6 +402,67 @@ const BookingForm = ({
           />
         </div>
       </div>
+
+      {!isVisitBooking && (
+        <div className="booking-summary">
+          <h4>{t('ملخص الحجز', 'Booking Summary')}</h4>
+          <div className="summary-details">
+            <div className="summary-row">
+              <span>{t('التكلفة الإجمالية', 'Total Cost')}</span>
+              <span>{money(getBookingTotal(
+                Number(formData.area),
+                formData.finishLevel || 'متوسط',
+                formData.rooms || 3,
+                formData.materialTier || 'عاني',
+                designerPricePerSqm || 0
+              ))}</span>
+            </div>
+            <div className="summary-row">
+              <span>{t('نقاط الشرف', 'Points')}</span>
+              <span>{Math.max(0, Math.floor(getBookingTotal(
+                Number(formData.area),
+                formData.finishLevel || 'متوسط',
+                formData.rooms || 3,
+                formData.materialTier || 'عاني',
+                designerPricePerSqm || 0
+              ) / 1000))} {t('نقطة', 'point')}</span>
+            </div>
+            <div className="summary-row">
+              <span>{t('خصم نقاط', 'Points Discount')}</span>
+              <span className="summary-value">
+                {getPointsBalance() >= REWARD_THRESHOLD
+                  ? `-${money(REWARD_DISCOUNT_EGP)}`
+                  : t('غير متاح', 'Not available')}
+              </span>
+            </div>
+            <div className="summary-row summary-final">
+              <span>{t('الإجمالي النهائي', 'Final Total')}</span>
+              <span className="summary-value">
+                {getPointsBalance() >= REWARD_THRESHOLD
+                  ? money(getBookingTotal(
+                    Number(formData.area),
+                    formData.finishLevel || 'متوسط',
+                    formData.rooms || 3,
+                    formData.materialTier || 'عاني',
+                    designerPricePerSqm || 0
+                  ) - REWARD_DISCOUNT_EGP)
+                  : money(getBookingTotal(
+                    Number(formData.area),
+                    formData.finishLevel || 'متوسط',
+                    formData.rooms || 3,
+                    formData.materialTier || 'عاني',
+                    designerPricePerSqm || 0
+                  ))}
+              </span>
+            </div>
+          </div>
+          {getPointsBalance() < REWARD_THRESHOLD && (
+            <div className="discount-note">
+              {t('عند وصول رصيدك إلى 100 نقطة، ستحصل على خصم 500 ج.م على الحجز التالي.', 'When your balance reaches 100 points, you will get a 500 EGP discount on the next booking.')}
+            </div>
+          )}
+        </div>
+      )}
 
       <button
         type="submit"
