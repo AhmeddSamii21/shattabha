@@ -191,11 +191,6 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
           </div>
 
           <aside className="detail-side">
-            <AdvancedCostCalculator
-              pricePerSqm={designer.pricePerSqm}
-              designerName={designer.name}
-            />
-
             <div className="detail-note-card">
               <h3>قبل ما تحجز</h3>
               <ul>

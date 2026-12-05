@@ -57,11 +57,13 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
       if (d.rating < minR) return false;
     }
     if (deliveryTimeFilter !== 'الكل') {
-      if (deliveryTimeFilter === 'عادي' && d.deliveryTimeUrgent !== undefined && d.deliveryTimeUrgent <= 30) {
-        return false;
+      if (deliveryTimeFilter === 'عادي') {
+        // التنفيذ العادي: التسليم خلال نافزة التنفيذ الطبيعية (30-60 يوم)
+        if (d.deliveryTimeNormal > 60) return false;
       }
-      if (deliveryTimeFilter === 'مستعجل' && d.deliveryTimeNormal === undefined || d.deliveryTimeNormal > 30) {
-        return false;
+      if (deliveryTimeFilter === 'مستعجل') {
+        // التنفيذ المستعجل: تقديم التسليم الأسرع خلال نافزة التنفيذ (15-30 يوم)
+        if (d.deliveryTimeUrgent > 30) return false;
       }
     }
     return true;
