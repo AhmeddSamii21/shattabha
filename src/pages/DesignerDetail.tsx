@@ -5,10 +5,13 @@ import AdvancedCostCalculator from '../components/AdvancedCostCalculator';
 import { RoomIllustration } from '../components/RoomIllustration';
 import { SvgIcon } from '../components/SvgIcon';
 import { WorksGallery } from '../components/WorksGallery';
+import type { MaterialTier } from '../data/materials';
 
 interface DesignerDetailProps {
   designerId?: string;
   onNavigate?: (route: string) => void;
+  materialTier?: MaterialTier;
+  onMaterialTierChange?: (tier: MaterialTier) => void;
 }
 
 const normalizeService = (service: string) => service.replace(/الإسكندنافي/g, 'سكاندينافي');
@@ -18,7 +21,7 @@ const matchIdFromHash = (): string => {
   return match ? decodeURIComponent(match[1]) : '';
 };
 
-export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) => {
+export const DesignerDetail = ({ designerId, onNavigate, materialTier, onMaterialTierChange }: DesignerDetailProps) => {
   const bookingRef = useRef<HTMLDivElement | null>(null);
   const id = designerId || matchIdFromHash();
   const designer = DESIGNERS.find((d) => d.id === id);
@@ -142,7 +145,7 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
               <p className="detail-panel-text">
                 املأ بياناتك وسيتواصل معك فريق شطّبها لتأكيد الاستشارة مع {designer.name}.
               </p>
-              <BookingForm designerName={designer.name} />
+              <BookingForm designerName={designer.name} designerPricePerSqm={designer.pricePerSqm} />
             </section>
 
             <section className="detail-panel">
@@ -178,7 +181,7 @@ export const DesignerDetail = ({ designerId, onNavigate }: DesignerDetailProps) 
               <p className="detail-panel-text">
                 احسب تكلفة مشروعك بدقة مع تفاصيل كل عنصر من عناصر التكلفة
               </p>
-              <AdvancedCostCalculator pricePerSqm={designer.pricePerSqm} designerName={designer.name} />
+              <AdvancedCostCalculator pricePerSqm={designer.pricePerSqm} designerName={designer.name} materialTier={materialTier} onMaterialTierChange={onMaterialTierChange} />
             </section>
 
             <section className="detail-panel works-panel" aria-labelledby="works-heading">

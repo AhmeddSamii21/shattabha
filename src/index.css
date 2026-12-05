@@ -1576,3 +1576,204 @@ svg { flex-shrink: 0; }
   .my-bookings-page { padding: 22px 0 56px; }
 }
 
+/* ===== Installments (advanced cost calculator) ===== */
+.calc-installments {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(74,32,58,.08);
+}
+.calc-installments h4 { font-size: 16px; font-weight: 800; color: var(--brand-dark); margin-bottom: 12px; }
+.installments-plans { display: flex; flex-wrap: wrap; gap: 8px; }
+.installment-plan-btn {
+  appearance: none;
+  border: 1px solid rgba(74,32,58,.16);
+  background: rgba(255,255,255,.7);
+  color: var(--brand-dark);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.installment-plan-btn:hover { border-color: rgba(225,37,27,.4); color: var(--brand); }
+.installment-plan-btn.active {
+  background: linear-gradient(135deg, #ef2e20, #d91b45);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(225,37,27,.6);
+}
+.installments-result {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.6);
+  border: 1px solid rgba(74,32,58,.08);
+}
+.installments-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.installments-amount { font-size: 18px; font-weight: 800; color: var(--brand); }
+.installments-final {
+  border-top: 1px solid rgba(74,32,58,.08);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.installments-note { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--brand); }
+
+/* ===== Materials catalog ===== */
+.materials-page { padding: 32px 0 72px; }
+.materials-current-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.66);
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: var(--shadow-1);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.materials-current-label { color: var(--ink-2); }
+.materials-current-value { color: var(--brand); font-weight: 800; }
+.materials-group { margin-bottom: 36px; }
+.materials-group-title { font-size: 22px; font-weight: 800; color: var(--brand-dark); margin-bottom: 16px; }
+.materials-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.material-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: rgba(255,255,255,.66);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 20px;
+  box-shadow: var(--shadow-1);
+}
+.material-card h4 { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.45; }
+.material-price { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.material-price .amount { font-size: 20px; font-weight: 800; color: var(--brand); }
+.material-price .currency { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.material-unit { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.material-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
+
+/* ===== Points pill (header) ===== */
+.points-pill-wrap { display: flex; align-items: center; }
+.points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.points-pill .sm-icon { width: 16px; height: 16px; color: #ffd9a8; }
+
+/* ===== Points panel (my bookings) ===== */
+.points-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: rgba(255,255,255,.66);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 24px;
+  box-shadow: var(--shadow-1);
+  margin-bottom: 26px;
+}
+.points-panel-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(225,37,27,.12), rgba(184,20,111,.1));
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+}
+.points-panel-icon .icon { width: 24px; height: 24px; }
+.points-panel-info { min-width: 0; }
+.points-panel-info h3 { font-size: 16px; font-weight: 800; color: var(--brand-dark); }
+.points-balance { font-size: 24px; font-weight: 800; color: var(--brand); line-height: 1.2; }
+.points-panel-reward { min-width: 0; }
+.points-panel-reward p { font-size: 13px; line-height: 1.7; color: var(--ink-2); font-weight: 600; margin: 0; }
+.points-reward-ready {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(22,121,74,.1);
+  border: 1px solid rgba(22,121,74,.16);
+  color: #16794a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.points-reward-pending {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(196,132,15,.12);
+  border: 1px solid rgba(196,132,15,.18);
+  color: #946400;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ===== Booking type toggle ===== */
+.booking-type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px;
+  background: rgba(74,32,58,.05);
+  border: 1px solid rgba(74,32,58,.08);
+  border-radius: 16px;
+}
+.booking-type-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.booking-type-btn:hover { color: var(--brand); }
+.booking-type-btn.active { background: #fff; color: var(--brand); border-color: rgba(225,37,27,.25); box-shadow: var(--shadow-1); }
+
+/* ===== Booking discount ===== */
+.booking-discount-detail { background: rgba(22,121,74,.06); border-color: rgba(22,121,74,.12); }
+
+@media (max-width: 900px) {
+  .materials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .points-panel { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 680px) {
+  .materials-grid { grid-template-columns: 1fr; }
+  .points-panel { flex-direction: column; align-items: flex-start; }
+}
+

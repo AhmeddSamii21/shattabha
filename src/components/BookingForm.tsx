@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { awardBookingPoints, getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD } from '../utils/points';
 
 interface BookingFormData {
   name: string;
@@ -8,10 +9,13 @@ interface BookingFormData {
   style: string;
   preferredDate: string;
   notes: string;
+  bookingType: 'حجز' | 'معاينة مجانية';
+  visitTime: string;
 }
 
 interface BookingFormProps {
   designerName?: string;
+  designerPricePerSqm?: number;
   onSubmit?: (booking: BookingFormData) => void;
 }
 
@@ -34,7 +38,7 @@ const styles = [
   'سكاندينافي'
 ];
 
-const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
+const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFormProps) => {
   const [formData, setFormData] = useState<BookingFormData>({
     name: '',
     phone: '',
@@ -42,11 +46,16 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
     area: '',
     style: '',
     preferredDate: '',
-    notes: ''
+    notes: '',
+    bookingType: 'حجز',
+    visitTime: ''
   });
   const [errors, setErrors] = useState<Partial<BookingFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedType, setSubmittedType] = useState<'حجز' | 'معاينة مجانية'>('حجز');
+
+  const isVisitBooking = formData.bookingType === 'معاينة مجانية';
 
   const validateForm = (): boolean => {
     const newErrors: Partial<BookingFormData> = {};
@@ -62,12 +71,27 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
       newErrors.phone = 'صيغة رقم الهاتف غير صحيحة (يجب أن يبدأ بـ 01 ويحتوي على 11 رقم)';
     }
 
-    if (!formData.area.trim()) {
-      newErrors.area = 'المساحة مطلوبة';
-    } else {
-      const areaNum = parseFloat(formData.area);
-      if (isNaN(areaNum) || areaNum <= 0) {
-        newErrors.area = 'المساحة يجب أن تكون رقم أكبر من الصفر';
+    if (formData.bookingType === 'حجز') {
+      if (!formData.area.trim()) {
+        newErrors.area = 'المساحة مطلوبة';
+      } else {
+        const areaNum = parseFloat(formData.area);
+        if (isNaN(areaNum) || areaNum <= 0) {
+          newErrors.area = 'المساحة يجب أن تكون رقم أكبر من الصفر';
+        }
+      }
+
+      if (!formData.style) {
+        newErrors.style = 'النمط مطلوب';
+      }
+    }
+
+    if (formData.bookingType === 'معاينة مجانية') {
+      if (!formData.preferredDate) {
+        newErrors.preferredDate = 'التاريخ مطلوب';
+      }
+      if (!formData.visitTime) {
+        newErrors.visitTime = 'الوقت مطلوب';
       }
     }
 
@@ -86,11 +110,21 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
 
     // Simulate API call
     setTimeout(() => {
+      const isVisit = formData.bookingType === 'معاينة مجانية';
+      const areaNumber = Number(formData.area);
+      const calculatedTotal = designerPricePerSqm && Number.isFinite(areaNumber) && areaNumber > 0
+        ? Math.round(designerPricePerSqm * areaNumber)
+        : 0;
+      const rewardDiscount = !isVisit && getPointsBalance() >= REWARD_THRESHOLD ? REWARD_DISCOUNT_EGP : 0;
       const booking = {
         ...formData,
         id: Date.now().toString(),
         designer: designerName,
-        timestamp: new Date().toISOString()
+        type: isVisit ? 'معاينة مجانية' : 'حجز',
+        timestamp: new Date().toISOString(),
+        totalPrice: isVisit ? 0 : calculatedTotal,
+        discountAmount: isVisit ? 0 : rewardDiscount,
+        status: 'مؤكد'
       };
 
       // Save to localStorage
@@ -98,8 +132,13 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
       existingBookings.push(booking);
       localStorage.setItem('shattabha-bookings', JSON.stringify(existingBookings));
 
+      if (!isVisit && booking.totalPrice > 0) {
+        awardBookingPoints(booking.totalPrice);
+      }
+
       setIsSubmitting(false);
       setIsSubmitted(true);
+      setSubmittedType(formData.bookingType);
 
       // Call parent callback if provided
       if (onSubmit) {
@@ -120,8 +159,12 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
     return (
       <div className="booking-success">
         <div className="page-header">
-          <h2>تم الحجز بنجاح!</h2>
-          <p>تم حفظ طلب الحجز الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.</p>
+          <h2>{submittedType === 'معاينة مجانية' ? 'تم حجز زيارة المعاينة بنجاح!' : 'تم الحجز بنجاح!'}</h2>
+          <p>
+            {submittedType === 'معاينة مجانية'
+              ? 'تم حفظ طلب زيارة المعاينة المجانية الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد الموعد.'
+              : 'تم حفظ طلب الحجز الخاص بك. سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.'}
+          </p>
         </div>
         <button
           className="btn btn-primary"
@@ -138,6 +181,23 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
 
   return (
     <form onSubmit={handleSubmit} className="booking-form">
+      <div className="booking-type-toggle" role="group" aria-label="نوع الحجز">
+        <button
+          type="button"
+          className={`booking-type-btn ${formData.bookingType === 'حجز' ? 'active' : ''}`}
+          onClick={() => setFormData((prev) => ({ ...prev, bookingType: 'حجز' }))}
+        >
+          حجز عادي
+        </button>
+        <button
+          type="button"
+          className={`booking-type-btn ${formData.bookingType === 'معاينة مجانية' ? 'active' : ''}`}
+          onClick={() => setFormData((prev) => ({ ...prev, bookingType: 'معاينة مجانية' }))}
+        >
+          زيارة معاينة مجانية
+        </button>
+      </div>
+
       <div className="form-grid">
         <div className="form-group">
           <label htmlFor="name">الاسم الكامل *</label>
@@ -166,63 +226,82 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
           {errors.phone && <span className="error-text">{errors.phone}</span>}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="city">المدينة *</label>
-          <select
-            id="city"
-            value={formData.city}
-            onChange={(e) => handleInputChange('city', e.target.value)}
-            className={`field-control ${errors.city ? 'error' : ''}`}
-          >
-            <option value="">اختر المدينة</option>
-            {cities.map(city => (
-              <option key={city} value={city}>{city}</option>
-            ))}
-          </select>
-          {errors.city && <span className="error-text">{errors.city}</span>}
-        </div>
+        {formData.bookingType === 'حجز' && (
+          <>
+            <div className="form-group">
+              <label htmlFor="city">المدينة *</label>
+              <select
+                id="city"
+                value={formData.city}
+                onChange={(e) => handleInputChange('city', e.target.value)}
+                className={`field-control ${errors.city ? 'error' : ''}`}
+              >
+                <option value="">اختر المدينة</option>
+                {cities.map(city => (
+                  <option key={city} value={city}>{city}</option>
+                ))}
+              </select>
+              {errors.city && <span className="error-text">{errors.city}</span>}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="area">المساحة بالمتر المربع *</label>
+              <input
+                type="number"
+                id="area"
+                value={formData.area}
+                onChange={(e) => handleInputChange('area', e.target.value)}
+                className={`field-control ${errors.area ? 'error' : ''}`}
+                placeholder="أدخل المساحة بالمتر المربع"
+                min="1"
+                step="0.1"
+              />
+              {errors.area && <span className="error-text">{errors.area}</span>}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="style">نمط التصميم *</label>
+              <select
+                id="style"
+                value={formData.style}
+                onChange={(e) => handleInputChange('style', e.target.value)}
+                className={`field-control ${errors.style ? 'error' : ''}`}
+              >
+                <option value="">اختر النمط</option>
+                {styles.map(style => (
+                  <option key={style} value={style}>{style}</option>
+                ))}
+              </select>
+              {errors.style && <span className="error-text">{errors.style}</span>}
+            </div>
+          </>
+        )}
 
         <div className="form-group">
-          <label htmlFor="area">المساحة بالمتر المربع *</label>
-          <input
-            type="number"
-            id="area"
-            value={formData.area}
-            onChange={(e) => handleInputChange('area', e.target.value)}
-            className={`field-control ${errors.area ? 'error' : ''}`}
-            placeholder="أدخل المساحة بالمتر المربع"
-            min="1"
-            step="0.1"
-          />
-          {errors.area && <span className="error-text">{errors.area}</span>}
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="style">نمط التصميم *</label>
-          <select
-            id="style"
-            value={formData.style}
-            onChange={(e) => handleInputChange('style', e.target.value)}
-            className={`field-control ${errors.style ? 'error' : ''}`}
-          >
-            <option value="">اختر النمط</option>
-            {styles.map(style => (
-              <option key={style} value={style}>{style}</option>
-            ))}
-          </select>
-          {errors.style && <span className="error-text">{errors.style}</span>}
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="preferredDate">التاريخ المفضل</label>
+          <label htmlFor="preferredDate">{isVisitBooking ? 'التاريخ المقترح' : 'التاريخ المفضل'}</label>
           <input
             type="date"
             id="preferredDate"
             value={formData.preferredDate}
             onChange={(e) => handleInputChange('preferredDate', e.target.value)}
-            className="field-control"
+            className={`field-control ${errors.preferredDate ? 'error' : ''}`}
           />
+          {errors.preferredDate && <span className="error-text">{errors.preferredDate}</span>}
         </div>
+
+        {isVisitBooking && (
+          <div className="form-group">
+            <label htmlFor="visitTime">الوقت</label>
+            <input
+              type="time"
+              id="visitTime"
+              value={formData.visitTime}
+              onChange={(e) => handleInputChange('visitTime', e.target.value)}
+              className={`field-control ${errors.visitTime ? 'error' : ''}`}
+            />
+            {errors.visitTime && <span className="error-text">{errors.visitTime}</span>}
+          </div>
+        )}
 
         <div className="form-group full-width">
           <label htmlFor="notes">ملاحظات إضافية</label>
@@ -242,7 +321,7 @@ const BookingForm = ({ designerName, onSubmit }: BookingFormProps) => {
         className="btn btn-primary btn-block"
         disabled={isSubmitting}
       >
-        {isSubmitting ? 'جاري الحجز...' : 'إرسال طلب الحجز'}
+        {isSubmitting ? 'جاري الحجز...' : isVisitBooking ? 'إرسال طلب المعاينة' : 'إرسال طلب الحجز'}
       </button>
     </form>
   );

@@ -2,9 +2,11 @@ import { Home } from './components/Home';
 import { DesignersList } from './components/DesignersList';
 import { DesignerDetail } from './pages/DesignerDetail';
 import { MyBookings } from './pages/MyBookings';
+import { Materials } from './pages/Materials';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BubblesBackground } from './components/BubblesBackground';
+import type { MaterialTier } from './data/materials';
 import React from 'react';
 
 interface AppProps {
@@ -20,6 +22,7 @@ const normalizeRoute = (hash: string): string => {
 
 export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
   const [currentRoute, setCurrentRoute] = React.useState<string>(normalizeRoute(initialRoute));
+  const [materialTier, setMaterialTier] = React.useState<MaterialTier>('عادي');
 
   React.useEffect(() => {
     const checkRoute = () => {
@@ -38,14 +41,22 @@ export const App: React.FC<AppProps> = ({ initialRoute = '/' }) => {
   const detailMatch = currentRoute.match(/^\/designers\/([^/?]+)/);
   const isDesignersList = currentRoute === '/designers' || currentRoute.startsWith('/designers?');
   const isMyBookings = currentRoute === '/my-bookings' || currentRoute.startsWith('/my-bookings?');
+  const isMaterials = currentRoute === '/materials' || currentRoute.startsWith('/materials?');
 
   return (
     <div className="app-root">
       <BubblesBackground />
       <Navbar currentRoute={currentRoute} onNavigate={navigate} />
       <main className="page-content">
-        {detailMatch ? (
-          <DesignerDetail designerId={decodeURIComponent(detailMatch[1])} onNavigate={navigate} />
+        {isMaterials ? (
+          <Materials onAddToCalculator={setMaterialTier} materialTier={materialTier} />
+        ) : detailMatch ? (
+          <DesignerDetail
+            designerId={decodeURIComponent(detailMatch[1])}
+            onNavigate={navigate}
+            materialTier={materialTier}
+            onMaterialTierChange={setMaterialTier}
+          />
         ) : isMyBookings ? (
           <MyBookings onNavigate={navigate} />
         ) : isDesignersList ? (

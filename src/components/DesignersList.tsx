@@ -78,9 +78,17 @@ export const DesignersList: React.FC<DesignersListProps> = ({ onNavigate }) => {
   const resetFilters = () => {
     setSearchName(''); setSelectedCity(''); setSelectedStyle('');
     setMaxBudget(3000); setSortBy('rating'); setSelectedMinRating('');
+    setDeliveryTimeFilter('الكل');
   };
 
-  const hasActiveFilters = !!(selectedCity || selectedStyle || searchName || maxBudget < 3000 || selectedMinRating);
+  const hasActiveFilters = !!(
+    selectedCity ||
+    selectedStyle ||
+    searchName ||
+    maxBudget < 3000 ||
+    selectedMinRating ||
+    deliveryTimeFilter !== 'الكل'
+  );
 
   return (
     <div className="designers-page">

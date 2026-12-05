@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { DESIGNERS } from '../data/designers';
 import { SvgIcon } from '../components/SvgIcon';
 import { CancelModal } from '../components/CancelModal';
+import { POINTS_EVENT_NAME, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, getPointsBalance, getRewardProgress } from '../utils/points';
 
 const STORAGE_KEY = 'shattabha-bookings';
 
@@ -14,6 +15,9 @@ interface StoredBooking {
   area?: string | number;
   preferredDate?: string;
   date?: string;
+  visitTime?: string;
+  type?: string;
+  discountAmount?: number;
   totalPrice?: number | string;
   status?: string;
   phone?: string;
@@ -27,6 +31,9 @@ export interface Booking {
   city: string;
   area: string;
   date: string;
+  visitTime?: string;
+  type?: string;
+  discountAmount?: number;
   totalPrice: number;
   phone: string;
   status: string;
@@ -68,6 +75,9 @@ const normalizeBooking = (value: unknown, index: number): Booking | null => {
     city: pickFirstString(item.city) || 'غير محدد',
     area: pickFirstString(item.area),
     date,
+    visitTime: pickFirstString(item.visitTime) || undefined,
+    type: pickFirstString(item.type) || 'حجز',
+    discountAmount: typeof item.discountAmount === 'number' ? item.discountAmount : (item.discountAmount ? Number(item.discountAmount) : 0),
     totalPrice: calculateTotalPrice(item, designerName),
     phone: pickFirstString(item.phone) || 'غير محدد',
     status: pickFirstString(item.status) || 'مؤكد'
@@ -123,6 +133,7 @@ interface MyBookingsProps {
 export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
   const [bookings, setBookings] = useState<Booking[]>(() => normalizeBookings(readStoredBookings()));
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
+  const [pointsBalance, setPointsBalance] = useState<number>(() => getPointsBalance());
 
   const refreshBookings = useCallback(() => {
     setBookings(normalizeBookings(readStoredBookings()));
@@ -135,6 +146,18 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, [refreshBookings]);
+
+  useEffect(() => {
+    const syncPoints = () => setPointsBalance(getPointsBalance());
+    window.addEventListener(POINTS_EVENT_NAME, syncPoints);
+    window.addEventListener('storage', syncPoints);
+    return () => {
+      window.removeEventListener(POINTS_EVENT_NAME, syncPoints);
+      window.removeEventListener('storage', syncPoints);
+    };
+  }, []);
+
+  const rewardProgress = getRewardProgress(pointsBalance);
 
   const goToDesigners = () => {
     if (onNavigate) {
@@ -175,6 +198,24 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
           <p>تابع كل حجوزاتك مع المصممين المعتمدين وأدرها من مكان واحد</p>
         </div>
 
+        <section className="points-panel reveal reveal-delay-1">
+          <div className="points-panel-icon">
+            <SvgIcon name="award" className="icon" />
+          </div>
+          <div className="points-panel-info">
+            <h3>نقاط شطّبها</h3>
+            <p className="points-balance">{pointsBalance} نقطة</p>
+          </div>
+          <div className="points-panel-reward">
+            <p>الخصم القادم: عند وصول رصيدك إلى {REWARD_THRESHOLD} نقطة تحصل على خصم {REWARD_DISCOUNT_EGP} ج.م على الحجز التالي.</p>
+            {rewardProgress.isRedeemable ? (
+              <span className="points-reward-ready">خصم {REWARD_DISCOUNT_EGP} ج.م جاهز الآن</span>
+            ) : (
+              <span className="points-reward-pending">تبقى {rewardProgress.pointsNeeded} نقطة حتى خصم {REWARD_DISCOUNT_EGP} ج.م</span>
+            )}
+          </div>
+        </section>
+
         {bookings.length === 0 ? (
           <div className="empty-state reveal reveal-delay-1">
             <div className="empty-icon-wrap">
@@ -188,7 +229,17 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
           </div>
         ) : (
           <div className="bookings-grid">
-            {bookings.map((booking, index) => (
+            {bookings.map((booking, index) => {
+              const isVisit = booking.type === 'معاينة مجانية';
+              const discountAmount =
+                booking.discountAmount && booking.discountAmount > 0
+                  ? booking.discountAmount
+                  : !isVisit && booking.totalPrice > 0 && rewardProgress.isRedeemable
+                    ? rewardProgress.discount
+                    : 0;
+              const finalTotal = booking.totalPrice > 0 ? Math.max(0, Math.round(booking.totalPrice - discountAmount)) : 0;
+
+              return (
               <article
                 key={booking.id}
                 className={`booking-card reveal reveal-delay-${Math.min(index, 4)}`}
@@ -209,7 +260,11 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                       </div>
                     </div>
                   </div>
-                  <span className={getStatusClass(booking.status)}>{booking.status}</span>
+                  {isVisit ? (
+                    <span className="status-badge status-completed">معاينة مجانية — بدون تكلفة</span>
+                  ) : (
+                    <span className={getStatusClass(booking.status)}>{booking.status}</span>
+                  )}
                 </div>
 
                 <div className="booking-details">
@@ -219,14 +274,40 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                   </div>
                   <div className="booking-detail">
                     <span className="booking-detail-label">التاريخ</span>
-                    <span className="booking-detail-value">{formatDate(booking.date)}</span>
-                  </div>
-                  <div className="booking-detail">
-                    <span className="booking-detail-label">المبلغ الإجمالي</span>
-                    <span className="booking-detail-value price">
-                      {booking.totalPrice > 0 ? `${formatPrice(booking.totalPrice)} ج.م` : 'غير محدد'}
+                    <span className="booking-detail-value">
+                      {formatDate(booking.date)}
+                      {booking.visitTime ? ` - ${booking.visitTime}` : ''}
                     </span>
                   </div>
+                  {booking.totalPrice > 0 ? (
+                    <>
+                      <div className="booking-detail">
+                        <span className="booking-detail-label">المبلغ الإجمالي</span>
+                        <span className="booking-detail-value price">
+                          {formatPrice(booking.totalPrice)} ج.م
+                        </span>
+                      </div>
+                      {discountAmount > 0 && (
+                        <div className="booking-detail">
+                          <span className="booking-detail-label">خصم نقاط</span>
+                          <span className="booking-detail-value price">
+                            - {formatPrice(discountAmount)} ج.م
+                          </span>
+                        </div>
+                      )}
+                      <div className="booking-detail">
+                        <span className="booking-detail-label">الإجمالي النهائي</span>
+                        <span className="booking-detail-value price">
+                          {formatPrice(finalTotal)} ج.م
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="booking-detail">
+                      <span className="booking-detail-label">المبلغ الإجمالي</span>
+                      <span className="booking-detail-value price">بدون تكلفة</span>
+                    </div>
+                  )}
                   <div className="booking-detail">
                     <span className="booking-detail-label">رقم الهاتف</span>
                     <span className="booking-detail-value">{booking.phone}</span>
@@ -243,7 +324,8 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                   </button>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

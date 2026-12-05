@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import type { MaterialTier } from '../data/materials';
 
 interface AdvancedCostCalculatorProps {
   pricePerSqm: number;
   designerName?: string;
+  materialTier?: MaterialTier;
+  onMaterialTierChange?: (tier: MaterialTier) => void;
 }
 
 interface CostBreakdown {
@@ -35,6 +38,13 @@ const MATERIAL_RATES: Record<string, number> = {
 
 const FURNITURE_PER_ROOM = 25000;
 
+const INSTALLMENT_OPTIONS: { months: number; interestRate: number }[] = [
+  { months: 3, interestRate: 0 },
+  { months: 6, interestRate: 0 },
+  { months: 12, interestRate: 0.05 },
+  { months: 24, interestRate: 0.05 }
+];
+
 const formatPrice = (price: number): string => {
   return price.toLocaleString('ar-EG', {
     minimumFractionDigits: 0,
@@ -42,28 +52,48 @@ const formatPrice = (price: number): string => {
   });
 };
 
+const formatInstallment = (value: number): string => {
+  return value.toLocaleString('ar-EG', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+};
+
 export const AdvancedCostCalculator = ({
   pricePerSqm,
-  designerName
+  designerName,
+  materialTier,
+  onMaterialTierChange
 }: AdvancedCostCalculatorProps) => {
   const [area, setArea] = useState<string>('100');
   const [finishLevel, setFinishLevel] = useState<'اقتصادي' | 'متوسط' | 'فاخر'>('متوسط');
   const [rooms, setRooms] = useState<number>(3);
-  const [materialTier, setMaterialTier] = useState<'عادي' | 'ممتاز'>('عادي');
+  const [internalMaterialTier, setInternalMaterialTier] = useState<MaterialTier>('عادي');
+  const [installmentsMonths, setInstallmentsMonths] = useState<number>(12);
+
+  const activeMaterialTier = materialTier ?? internalMaterialTier;
+
+  const handleMaterialTierChange = (tier: MaterialTier) => {
+    if (onMaterialTierChange) {
+      onMaterialTierChange(tier);
+    } else {
+      setInternalMaterialTier(tier);
+    }
+  };
 
   const breakdown: CostBreakdown = {
     finishLevel,
-    materialTier,
+    materialTier: activeMaterialTier,
     rooms,
     finishRate: FINISH_RATES[finishLevel],
-    materialRate: MATERIAL_RATES[materialTier],
+    materialRate: MATERIAL_RATES[activeMaterialTier],
     furniturePerRoom: FURNITURE_PER_ROOM,
     supervisionRate: 0.1,
     breakdown: {
       تشطيب: area ? parseFloat(area) * pricePerSqm * FINISH_RATES[finishLevel] : 0,
       أثاث: rooms * FURNITURE_PER_ROOM,
       إشراف: 0,
-      خامات: area ? parseFloat(area) * pricePerSqm * MATERIAL_RATES[materialTier] : 0,
+      خامات: area ? parseFloat(area) * pricePerSqm * MATERIAL_RATES[activeMaterialTier] : 0,
       total: 0
     }
   };
@@ -76,6 +106,13 @@ export const AdvancedCostCalculator = ({
     breakdown.breakdown.أثاث +
     breakdown.breakdown.إشراف +
     breakdown.breakdown.خامات;
+
+  const baseTotal = breakdown.breakdown.total;
+  const selectedInstallment =
+    INSTALLMENT_OPTIONS.find((option) => option.months === installmentsMonths) ??
+    INSTALLMENT_OPTIONS[2];
+  const markupAmount = selectedInstallment.interestRate > 0 ? Math.round(baseTotal * selectedInstallment.interestRate) : 0;
+  const installmentAmount = (baseTotal + markupAmount) / selectedInstallment.months;
 
   const handleAreaChange = (value: string) => {
     if (value === '' || /^(\d+)?(\.\d{0,2})?$/.test(value)) {
@@ -140,8 +177,8 @@ export const AdvancedCostCalculator = ({
           <label htmlFor="material-tier">مستوى الخامات</label>
           <select
             id="material-tier"
-            value={materialTier}
-            onChange={(e) => setMaterialTier(e.target.value as any)}
+            value={activeMaterialTier}
+            onChange={(e) => handleMaterialTierChange(e.target.value as MaterialTier)}
             className="field-control"
           >
             <option value="عادي">عادي</option>
@@ -171,6 +208,42 @@ export const AdvancedCostCalculator = ({
         <div className="breakdown-row total-row">
           <span>الإجمالي</span>
           <span className="total-value">{formatPrice(breakdown.breakdown.total)} ج.م</span>
+        </div>
+      </div>
+
+      <div className="calc-installments">
+        <h4>الأقساط الشهرية</h4>
+        <div className="installments-plans">
+          {INSTALLMENT_OPTIONS.map((option) => (
+            <button
+              key={option.months}
+              type="button"
+              className={`installment-plan-btn ${installmentsMonths === option.months ? 'active' : ''}`}
+              onClick={() => setInstallmentsMonths(option.months)}
+            >
+              {option.months} شهراً
+            </button>
+          ))}
+        </div>
+        <div className="installments-result">
+          <div className="installments-row">
+            <span>القسط الشهري</span>
+            <span className="installments-amount">{formatInstallment(installmentAmount)} ج.م</span>
+          </div>
+          {selectedInstallment.interestRate > 0 ? (
+            <>
+              <div className="installments-row">
+                <span>رسوم التسوية (5% من التكلفة)</span>
+                <span>{formatPrice(markupAmount)} ج.م</span>
+              </div>
+              <div className="installments-row installments-final">
+                <span>الإجمالي بعد التسوية</span>
+                <span>{formatPrice(Math.round(baseTotal + markupAmount))} ج.م</span>
+              </div>
+            </>
+          ) : (
+            <div className="installments-note">بدون فائدة — أقساط شهرية بدون فائدة على التكلفة الكاملة</div>
+          )}
         </div>
       </div>
 
