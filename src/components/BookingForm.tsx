@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { awardBookingPoints, getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD } from '../utils/points';
+import { getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, persistPoints, POINTS_EVENT_NAME } from '../utils/points';
 import { useI18n } from '../i18n';
 
 interface BookingFormData {
@@ -12,13 +12,51 @@ interface BookingFormData {
   notes: string;
   bookingType: 'حجز' | 'معاينة مجانية';
   visitTime: string;
+  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
+  rooms?: number;
+  materialTier?: 'عاني' | 'ممتاز';
 }
 
 interface BookingFormProps {
   designerName?: string;
   designerPricePerSqm?: number;
+  designerId?: string;
+  finishLevel?: 'اقتصادي' | 'متوسط' | 'فاخر';
+  rooms?: number;
+  materialTier?: 'عاني' | 'ممتاز';
   onSubmit?: (booking: BookingFormData) => void;
 }
+
+const FINISH_RATES: Record<string, number> = {
+  'اقتصادي': 0.3,
+  'متوسط': 0.5,
+  'فاخر': 0.8
+};
+
+const MATERIAL_RATES: Record<string, number> = {
+  'عاني': 0.2,
+  'ممتاز': 0.35
+};
+
+const FURNITURE_PER_ROOM = 25000;
+
+const getBookingTotal = (
+  area: number,
+  finishLevel: 'اقتصادي' | 'متوسط' | 'فاخر',
+  rooms: number,
+  materialTier: 'عاني' | 'ممتاز',
+  pricePerSqm: number
+): number => {
+  const finishRate = FINISH_RATES[finishLevel] || 0.5;
+  const materialRate = MATERIAL_RATES[materialTier] || 0.2;
+
+  const finishingCost = area * pricePerSqm * finishRate;
+  const furnitureCost = rooms * FURNITURE_PER_ROOM;
+  const supervisionCost = Math.round((finishingCost + furnitureCost) * 0.1);
+  const materialsCost = area * pricePerSqm * materialRate;
+
+  return Math.round(finishingCost + furnitureCost + supervisionCost + materialsCost);
+};
 
 const cities = [
   'القاهرة',
@@ -39,7 +77,14 @@ const styles = [
   'سكاندينافي'
 ];
 
-const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFormProps) => {
+const BookingForm = ({
+  designerName,
+  designerPricePerSqm,
+  finishLevel = 'متوسط',
+  rooms = 3,
+  materialTier = 'عاني',
+  onSubmit
+}: BookingFormProps) => {
   const { t, city, style } = useI18n();
   const [formData, setFormData] = useState<BookingFormData>({
     name: '',
@@ -50,7 +95,10 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
     preferredDate: '',
     notes: '',
     bookingType: 'حجز',
-    visitTime: ''
+    visitTime: '',
+    finishLevel,
+    rooms,
+    materialTier
   });
   const [errors, setErrors] = useState<Partial<BookingFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,10 +165,20 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
     setTimeout(() => {
       const isVisit = formData.bookingType === 'معاينة مجانية';
       const areaNumber = Number(formData.area);
-      const calculatedTotal = designerPricePerSqm && Number.isFinite(areaNumber) && areaNumber > 0
-        ? Math.round(designerPricePerSqm * areaNumber)
-        : 0;
-      const rewardDiscount = !isVisit && getPointsBalance() >= REWARD_THRESHOLD ? REWARD_DISCOUNT_EGP : 0;
+
+      // Calculate the total using the same logic as the calculator
+      const calculatedTotal = getBookingTotal(
+        areaNumber,
+        formData.finishLevel || 'متوسط',
+        formData.rooms || 3,
+        formData.materialTier || 'عاني',
+        designerPricePerSqm || 0
+      );
+
+      // Check if points balance is >= 100 for discount
+      const currentBalance = getPointsBalance();
+      const rewardDiscount = !isVisit && currentBalance >= REWARD_THRESHOLD ? REWARD_DISCOUNT_EGP : 0;
+
       const booking = {
         ...formData,
         id: Date.now().toString(),
@@ -137,8 +195,20 @@ const BookingForm = ({ designerName, designerPricePerSqm, onSubmit }: BookingFor
       existingBookings.push(booking);
       localStorage.setItem('shattabha-bookings', JSON.stringify(existingBookings));
 
+      // Award points and deduct points if discount is applied
       if (!isVisit && booking.totalPrice > 0) {
-        awardBookingPoints(booking.totalPrice);
+        const earnedPoints = Math.max(0, Math.floor(booking.totalPrice / 1000));
+        let finalBalance = currentBalance + earnedPoints;
+
+        // Deduct points if discount was applied
+        if (rewardDiscount > 0 && finalBalance >= REWARD_THRESHOLD) {
+          finalBalance -= REWARD_THRESHOLD;
+        }
+
+        persistPoints(finalBalance);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event(POINTS_EVENT_NAME));
+        }
       }
 
       setIsSubmitting(false);

@@ -7,6 +7,8 @@ interface AdvancedCostCalculatorProps {
   designerName?: string;
   materialTier?: MaterialTier;
   onMaterialTierChange?: (tier: MaterialTier) => void;
+  onFinishLevelChange?: (level: 'اقتصادي' | 'متوسط' | 'فاخر') => void;
+  onRoomsChange?: (rooms: number) => void;
 }
 
 interface CostBreakdown {
@@ -50,7 +52,9 @@ export const AdvancedCostCalculator = ({
   pricePerSqm,
   designerName,
   materialTier,
-  onMaterialTierChange
+  onMaterialTierChange,
+  onFinishLevelChange,
+  onRoomsChange
 }: AdvancedCostCalculatorProps) => {
   const { t, num, money } = useI18n();
   const [area, setArea] = useState<string>('100');
@@ -66,6 +70,20 @@ export const AdvancedCostCalculator = ({
       onMaterialTierChange(tier);
     } else {
       setInternalMaterialTier(tier);
+    }
+  };
+
+  const handleFinishLevelChange = (level: 'اقتصادي' | 'متوسط' | 'فاخر') => {
+    setFinishLevel(level);
+    if (onFinishLevelChange) {
+      onFinishLevelChange(level);
+    }
+  };
+
+  const handleRoomsChange = (newRooms: number) => {
+    setRooms(newRooms);
+    if (onRoomsChange) {
+      onRoomsChange(newRooms);
     }
   };
 
@@ -138,7 +156,7 @@ export const AdvancedCostCalculator = ({
           <select
             id="finish-level"
             value={finishLevel}
-            onChange={(e) => setFinishLevel(e.target.value as 'اقتصادي' | 'متوسط' | 'فاخر')}
+            onChange={(e) => handleFinishLevelChange(e.target.value as 'اقتصادي' | 'متوسط' | 'فاخر')}
             className="field-control"
           >
             <option value="اقتصادي">{t('اقتصادي', 'Economy')}</option>
@@ -152,7 +170,7 @@ export const AdvancedCostCalculator = ({
           <select
             id="rooms"
             value={rooms}
-            onChange={(e) => setRooms(Number(e.target.value))}
+            onChange={(e) => handleRoomsChange(Number(e.target.value))}
             className="field-control"
           >
             {[1, 2, 3, 4, 5, 6].map((roomCount) => (

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { DESIGNERS } from '../data/designers';
 import BookingForm from '../components/BookingForm';
 import AdvancedCostCalculator from '../components/AdvancedCostCalculator';
@@ -25,6 +25,10 @@ export const DesignerDetail = ({ designerId, onNavigate, materialTier, onMateria
   const bookingRef = useRef<HTMLDivElement | null>(null);
   const id = designerId || matchIdFromHash();
   const designer = DESIGNERS.find((d) => d.id === id);
+
+  // Calculator state
+  const [finishLevel, setFinishLevel] = useState<'اقتصادي' | 'متوسط' | 'فاخر'>('متوسط');
+  const [rooms, setRooms] = useState<number>(3);
 
   const goBack = () => {
     if (onNavigate) {
@@ -147,7 +151,13 @@ export const DesignerDetail = ({ designerId, onNavigate, materialTier, onMateria
               <p className="detail-panel-text">
                 {t(`املأ بياناتك وسيتواصل معك فريق شطّبها لتأكيد الاستشارة مع ${designer.name}.`, `Fill in your details and the Shattabha team will contact you to confirm the consultation with ${designerTranslitOf(designer.name) ?? designer.name}.`)}
               </p>
-              <BookingForm designerName={designer.name} designerPricePerSqm={designer.pricePerSqm} />
+              <BookingForm
+                designerName={designer.name}
+                designerPricePerSqm={designer.pricePerSqm}
+                finishLevel={finishLevel}
+                rooms={rooms}
+                materialTier={materialTier as 'عاني' | 'ممتاز' | undefined}
+              />
             </section>
 
             <section className="detail-panel">
@@ -186,7 +196,14 @@ export const DesignerDetail = ({ designerId, onNavigate, materialTier, onMateria
               <p className="detail-panel-text">
                 {t('احسب تكلفة مشروعك بدقة مع تفاصيل كل عنصر من عناصر التكلفة', 'Calculate your project cost accurately with a breakdown of every cost element.')}
               </p>
-              <AdvancedCostCalculator pricePerSqm={designer.pricePerSqm} designerName={labeledName} materialTier={materialTier} onMaterialTierChange={onMaterialTierChange} />
+              <AdvancedCostCalculator
+                pricePerSqm={designer.pricePerSqm}
+                designerName={labeledName}
+                materialTier={materialTier}
+                onMaterialTierChange={onMaterialTierChange}
+                onFinishLevelChange={setFinishLevel}
+                onRoomsChange={setRooms}
+              />
             </section>
 
             <section className="detail-panel works-panel" aria-labelledby="works-heading">
