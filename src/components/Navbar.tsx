@@ -1,6 +1,7 @@
 import React from 'react';
 import logo from '../../public/logo.webp';
 import { getPointsBalance } from '../utils/points';
+import { NOTIFICATIONS_EVENT_NAME, getUnreadCount } from '../utils/notifications';
 import { useI18n } from '../i18n';
 
 interface NavbarProps {
@@ -19,25 +20,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   const isFurnitureTracking = currentRoute === '/tracking' || currentRoute.startsWith('#/tracking');
   const isNotifications = currentRoute === '/notifications' || currentRoute.startsWith('#/notifications');
   const [pointsBalance, setPointsBalance] = React.useState<number>(() => getPointsBalance());
-  const [unreadCount] = React.useState<number>(() => {
-    try {
-      const stored = localStorage.getItem('shattabha-notifications');
-      if (stored) {
-        return JSON.parse(stored).filter((n: any) => !n.read).length;
-      }
-    } catch {
-      // Ignore errors
-    }
-    return 0;
-  });
+  const [unreadCount, setUnreadCount] = React.useState<number>(() => getUnreadCount());
 
   React.useEffect(() => {
     const syncPoints = () => setPointsBalance(getPointsBalance());
+    const syncUnread = () => setUnreadCount(getUnreadCount());
     window.addEventListener('shattabha-points-changed', syncPoints);
+    window.addEventListener(NOTIFICATIONS_EVENT_NAME, syncUnread);
     window.addEventListener('storage', syncPoints);
+    window.addEventListener('storage', syncUnread);
     return () => {
       window.removeEventListener('shattabha-points-changed', syncPoints);
+      window.removeEventListener(NOTIFICATIONS_EVENT_NAME, syncUnread);
       window.removeEventListener('storage', syncPoints);
+      window.removeEventListener('storage', syncUnread);
     };
   }, []);
 

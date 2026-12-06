@@ -1,12 +1,49 @@
 import React, { useState } from 'react';
 import { useI18n } from '../i18n';
+import { DESIGNERS } from '../data/designers';
+import { awardBookingPoints } from '../utils/points';
+import { addNotification } from '../utils/notifications';
 
 interface QuoteRequestProps {
   onNavigate: (route: string) => void;
 }
 
+interface QuoteOffer {
+  id: string;
+  quoteId: string;
+  designerId: string;
+  projectName: string;
+  area: number;
+  pricePerSqm: number;
+  total: number;
+  deliveryDays: number;
+  deliveryDate: string;
+  status: 'pending' | 'accepted';
+  createdAt: string;
+  bookingId?: string;
+}
+
+const BOOKINGS_STORAGE_KEY = 'shattabha-bookings';
+const QUOTES_STORAGE_KEY = 'shattabha-quotes';
+
+const formatDate = (iso: string, locale: string): string => {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const readStoredList = (key: string): any[] => {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
-  const { quoteRequest } = useI18n();
+  const { t, num, money, perSqm, city, style, designer, isEn, quoteRequest } = useI18n();
+  const locale = isEn ? 'en-US' : 'ar-EG';
   const [formData, setFormData] = useState({
     projectName: '',
     area: '',
@@ -18,30 +55,45 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
   const [selectedDesigners, setSelectedDesigners] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [offers, setOffers] = useState<any[]>([]);
-  const [selectedOffer, setSelectedOffer] = useState<any>(null);
+  const [offers, setOffers] = useState<QuoteOffer[]>([]);
+  const [selectedOffer, setSelectedOffer] = useState<QuoteOffer | null>(null);
+  const [formError, setFormError] = useState('');
+
+  const styles = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهو', 'مينيمال', 'سكاندينافي'];
+  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
+
+  // Offer prices always come from the designer record (single source of truth).
+  const designerById = (id: string) => DESIGNERS.find((d) => d.id === id);
+  const designerNameOf = (id: string) => designerById(id)?.name ?? t('المصمم', 'Designer');
+
+  const toggleDesigner = (designerId: string) => {
+    if (selectedDesigners.includes(designerId)) {
+      setSelectedDesigners(selectedDesigners.filter((id) => id !== designerId));
+    } else if (selectedDesigners.length < 3) {
+      setSelectedDesigners([...selectedDesigners, designerId]);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
+
+    const area = Number(formData.area);
+    if (!Number.isFinite(area) || area <= 0) {
+      setFormError(t('يرجى إدخال مساحة صحيحة أكبر من صفر', 'Please enter a valid area greater than zero'));
+      return;
+    }
+    if (selectedDesigners.length === 0) {
+      setFormError(t('يرجى اختيار مصمم واحد على الأقل', 'Please select at least one designer'));
+      return;
+    }
+
     setIsSubmitting(true);
 
     // Simulate API call
     setTimeout(() => {
-      // Generate offers for selected designers
-      const area = parseInt(formData.area) || 0;
-      const offersData = selectedDesigners.map((designerId: string) => {
-        // Use different price per m² for each designer
-        const pricePerSqm = {
-          '1': 2500,
-          '2': 2800,
-          '3': 3200,
-          '4': 2200,
-          '5': 2600,
-          '6': 2000,
-          '7': 3000,
-          '8': 2700
-        }[designerId] || 2500;
-
+      const offersData: QuoteOffer[] = selectedDesigners.map((designerId) => {
+        const pricePerSqm = designerById(designerId)?.pricePerSqm ?? 0;
         const total = pricePerSqm * area;
         const deliveryDays = Math.floor(Math.random() * 10) + 10; // 10-20 days
 
@@ -64,49 +116,121 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
       setSuccess(true);
       setIsSubmitting(false);
 
-      // Save offers to localStorage
-      const existingOffers = JSON.parse(localStorage.getItem('shattabha-quotes') || '[]');
-      existingOffers.push(...offersData);
-      localStorage.setItem('shattabha-quotes', JSON.stringify(existingOffers));
-
-      // Reset form after 3 seconds
-      setTimeout(() => {
-        setSuccess(false);
-        setFormData({
-          projectName: '',
-          area: '',
-          city: '',
-          style: '',
-          budget: '',
-          message: ''
-        });
-        setSelectedDesigners([]);
-        setOffers([]);
-        setSelectedOffer(null);
-      }, 3000);
+      try {
+        const existingOffers = readStoredList(QUOTES_STORAGE_KEY);
+        existingOffers.push(...offersData);
+        localStorage.setItem(QUOTES_STORAGE_KEY, JSON.stringify(existingOffers));
+      } catch {
+        // Storage unavailable: offers still show for this session.
+      }
     }, 1000);
   };
 
-  const styles = ['مودرن', 'كلاسيك', 'نيوكلاسيك', 'بوهو', 'مينيمال', 'سكاندينافي'];
-  const cities = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القاهرة الجديدة', 'الشيخ زايد', 'المعادي', 'مصر الجديدة'];
+  // Accepting an offer saves a real booking, awards points and sends a notification.
+  const acceptOffer = (offer: QuoteOffer) => {
+    if (selectedOffer) return;
 
-  const availableDesigners = [
-    { id: '1', name: 'استوديو بيتك', pricePerSqm: 2500 },
-    { id: '2', name: 'لمسة للتصميم الداخلي', pricePerSqm: 2800 },
-    { id: '3', name: 'دار الديكور', pricePerSqm: 3200 },
-    { id: '4', name: 'أركان للتشطيب والديكور', pricePerSqm: 2200 },
-    { id: '5', name: 'سكن ستوديو', pricePerSqm: 2600 },
-    { id: '6', name: 'فن البيت', pricePerSqm: 2000 },
-    { id: '7', name: 'مساحات للتصميم', pricePerSqm: 3000 },
-    { id: '8', name: 'بيتنا للديكور', pricePerSqm: 2700 }
-  ];
+    const designerName = designerNameOf(offer.designerId);
+    const bookingId = `SH-Q${Date.now().toString().slice(-6)}`;
+    const deliveryAr = formatDate(offer.deliveryDate, 'ar-EG');
+    const deliveryEn = formatDate(offer.deliveryDate, 'en-US');
+    const amountAr = offer.total.toLocaleString('ar-EG');
+    const amountEn = offer.total.toLocaleString('en-US');
+    const rateAr = offer.pricePerSqm.toLocaleString('ar-EG');
+    const rateEn = offer.pricePerSqm.toLocaleString('en-US');
 
-  const toggleDesigner = (designerId: string) => {
-    if (selectedDesigners.includes(designerId)) {
-      setSelectedDesigners(selectedDesigners.filter((id) => id !== designerId));
-    } else if (selectedDesigners.length < 3) {
-      setSelectedDesigners([...selectedDesigners, designerId]);
+    const booking = {
+      id: bookingId,
+      designer: designerName,
+      designerId: offer.designerId,
+      projectName: offer.projectName,
+      name: offer.projectName,
+      phone: '',
+      city: formData.city,
+      area: String(offer.area),
+      style: formData.style,
+      preferredDate: offer.deliveryDate.slice(0, 10),
+      deliveryDate: offer.deliveryDate,
+      deliveryDays: offer.deliveryDays,
+      notes: formData.message,
+      bookingType: 'حجز',
+      type: 'حجز',
+      timestamp: new Date().toISOString(),
+      totalPrice: offer.total,
+      discountAmount: 0,
+      status: 'مؤكد',
+      source: 'quote',
+      offerId: offer.id
+    };
+
+    try {
+      const existingBookings = readStoredList(BOOKINGS_STORAGE_KEY);
+      existingBookings.push(booking);
+      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(existingBookings));
+    } catch {
+      // Storage unavailable: the confirmation below still shows.
     }
+
+    // Same points arithmetic as a regular booking: 1 point per 1,000 EGP.
+    awardBookingPoints(offer.total);
+
+    try {
+      const storedQuotes = readStoredList(QUOTES_STORAGE_KEY);
+      const updatedQuotes = storedQuotes.map((q) =>
+        q && q.id === offer.id ? { ...q, status: 'accepted', bookingId } : q
+      );
+      localStorage.setItem(QUOTES_STORAGE_KEY, JSON.stringify(updatedQuotes));
+    } catch {
+      // Ignore storage errors.
+    }
+
+    addNotification({
+      type: 'quote',
+      titleAr: 'تم قبول العرض وتأكيد الحجز',
+      titleEn: 'Quote accepted and booking confirmed',
+      messageAr: [
+        'مرحباً من شطّبها!',
+        `تم قبول عرض ${designerName} وتأكيد حجزك.`,
+        `رقم الحجز: ${bookingId}`,
+        `المشروع: ${offer.projectName}`,
+        `المساحة: ${offer.area} م²`,
+        `سعر المتر: ${rateAr} ج.م / م²`,
+        `الإجمالي: ${amountAr} ج.م`,
+        `التسليم المتوقع: ${deliveryAr}`,
+        'سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.'
+      ].join('\n'),
+      messageEn: [
+        'Hello from Shattabha!',
+        `The offer from ${designerName} was accepted and your booking is confirmed.`,
+        `Booking ref: ${bookingId}`,
+        `Project: ${offer.projectName}`,
+        `Area: ${offer.area} m²`,
+        `Price per m²: ${rateEn} EGP / m²`,
+        `Total: ${amountEn} EGP`,
+        `Expected delivery: ${deliveryEn}`,
+        'Our team will contact you soon to confirm the details.'
+      ].join('\n')
+    });
+
+    const accepted: QuoteOffer = { ...offer, status: 'accepted', bookingId };
+    setOffers((prev) => prev.map((o) => (o.id === offer.id ? accepted : o)));
+    setSelectedOffer(accepted);
+  };
+
+  const resetQuote = () => {
+    setSuccess(false);
+    setOffers([]);
+    setSelectedOffer(null);
+    setFormError('');
+    setFormData({
+      projectName: '',
+      area: '',
+      city: '',
+      style: '',
+      budget: '',
+      message: ''
+    });
+    setSelectedDesigners([]);
   };
 
   if (success && offers.length > 0) {
@@ -120,31 +244,30 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
               </svg>
             </div>
             <h2>{quoteRequest('success')}</h2>
-            <p>تم استلام طلبك بنجاح! إليك العروض من المصممين:</p>
+            <p>{t('تم استلام طلبك بنجاح! إليك العروض من المصممين:', 'Your request was received! Here are the offers from the designers:')}</p>
 
             <div className="offers-list">
               {offers.map((offer) => {
-                const designer = availableDesigners.find((d) => d.id === offer.designerId);
+                const name = designerNameOf(offer.designerId);
+                const isAccepted = offer.status === 'accepted';
                 return (
-                  <div key={offer.id} className="offer-card">
+                  <div key={offer.id} className={`offer-card ${isAccepted ? 'accepted' : ''}`}>
                     <div className="offer-header">
-                      <h3>{designer?.name}</h3>
-                      <span className="offer-price">{offer.total.toLocaleString()} ج.م</span>
+                      <h3>{designer(name)}</h3>
+                      <span className="offer-price">{money(offer.total)}</span>
                     </div>
                     <div className="offer-details">
-                      <p>السعر: {offer.pricePerSqm.toLocaleString()} ج.م / م²</p>
-                      <p>المساحة: {offer.area} م²</p>
-                      <p>تسليم خلال: {offer.deliveryDays} أيام</p>
+                      <p>{t('سعر المتر:', 'Price per m²:')} {perSqm(offer.pricePerSqm)}</p>
+                      <p>{t('المساحة:', 'Area:')} {t(`${num(offer.area)} م²`, `${num(offer.area)} m²`)}</p>
+                      <p>{t('التسليم خلال:', 'Delivery within:')} {t(`${num(offer.deliveryDays)} يوم`, `${num(offer.deliveryDays)} days`)}</p>
                     </div>
                     <button
+                      type="button"
                       className="btn btn-primary"
-                      onClick={() => {
-                        const designer = availableDesigners.find((d) => d.id === offer.designerId);
-                        createBookingNotification(offer, designer?.name || 'المصمم');
-                        setSelectedOffer(offer);
-                      }}
+                      onClick={() => acceptOffer(offer)}
+                      disabled={selectedOffer !== null}
                     >
-                      قبول العرض
+                      {isAccepted ? t('تم قبول العرض', 'Offer accepted') : t('قبول العرض', 'Accept Offer')}
                     </button>
                   </div>
                 );
@@ -152,13 +275,33 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
             </div>
 
             {selectedOffer && (
-              <div className="booking-confirmation">
-                <h3>تم حجزك مع {availableDesigners.find((d) => d.id === selectedOffer.designerId)?.name}</h3>
-                <p>المجموع: {selectedOffer.total.toLocaleString()} ج.م</p>
-                <p>تاريخ التسليم المتوقع: {new Date(selectedOffer.deliveryDate).toLocaleDateString('ar-EG')}</p>
-                <button className="btn btn-secondary" onClick={() => onNavigate('/')}>
-                  العودة للرئيسية
-                </button>
+              <div className="booking-confirmation" role="status">
+                <h3>
+                  {t(
+                    `تم تأكيد حجزك مع ${designerNameOf(selectedOffer.designerId)}`,
+                    `Your booking with ${designer(designerNameOf(selectedOffer.designerId))} is confirmed`
+                  )}
+                </h3>
+                <p>{t('رقم الحجز:', 'Booking ref:')} {selectedOffer.bookingId}</p>
+                <p>{t('الإجمالي:', 'Total:')} {money(selectedOffer.total)}</p>
+                <p>{t('تاريخ التسليم المتوقع:', 'Expected delivery date:')} {formatDate(selectedOffer.deliveryDate, locale)}</p>
+                <p>
+                  {t(
+                    'تم حفظ الحجز في "حجوزاتي" وإرسال إشعار لك.',
+                    'The booking was saved to "My Bookings" and a notification was sent to you.'
+                  )}
+                </p>
+                <div className="modal-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => onNavigate('/my-bookings')}>
+                    {t('عرض حجوزاتي', 'View My Bookings')}
+                  </button>
+                  <button type="button" className="btn btn-outline" onClick={() => onNavigate('/notifications')}>
+                    {t('عرض الإشعارات', 'View Notifications')}
+                  </button>
+                  <button type="button" className="btn btn-outline" onClick={resetQuote}>
+                    {t('طلب عرض جديد', 'New Quote Request')}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -194,6 +337,7 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
                   id="area"
                   type="number"
                   required
+                  min="1"
                   placeholder={quoteRequest('areaPlaceholder')}
                   value={formData.area}
                   onChange={(e) => setFormData({ ...formData, area: e.target.value })}
@@ -210,7 +354,7 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                 >
                   <option value="">{quoteRequest('city')}</option>
-                  {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+                  {cities.map((c) => <option key={c} value={c}>{city(c)}</option>)}
                 </select>
               </div>
 
@@ -222,7 +366,7 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
                   onChange={(e) => setFormData({ ...formData, style: e.target.value })}
                 >
                   <option value="">{quoteRequest('style')}</option>
-                  {styles.map((s) => <option key={s} value={s}>{s}</option>)}
+                  {styles.map((s) => <option key={s} value={s}>{style(s)}</option>)}
                 </select>
               </div>
             </div>
@@ -240,21 +384,24 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
             </div>
 
             <div className="form-field full-width">
-              <label>اختر المصممين (حد أقصى 3)</label>
+              <label>{t('اختر المصممين (حد أقصى 3)', 'Select designers (max 3)')}</label>
               <div className="designer-selection">
-                {availableDesigners.map((designer) => (
-                  <label key={designer.id} className={`designer-checkbox ${selectedDesigners.includes(designer.id) ? 'selected' : ''}`}>
-                    <input
-                      type="checkbox"
-                      value={designer.id}
-                      checked={selectedDesigners.includes(designer.id)}
-                      onChange={() => toggleDesigner(designer.id)}
-                      disabled={selectedDesigners.includes(designer.id) && selectedDesigners.length >= 3 && !selectedDesigners.includes(designer.id)}
-                    />
-                    <span>{designer.name}</span>
-                    <span className="price">({designer.pricePerSqm.toLocaleString()} ج.م / م²)</span>
-                  </label>
-                ))}
+                {DESIGNERS.map((item) => {
+                  const checked = selectedDesigners.includes(item.id);
+                  return (
+                    <label key={item.id} className={`designer-checkbox ${checked ? 'selected' : ''}`}>
+                      <input
+                        type="checkbox"
+                        value={item.id}
+                        checked={checked}
+                        onChange={() => toggleDesigner(item.id)}
+                        disabled={!checked && selectedDesigners.length >= 3}
+                      />
+                      <span>{designer(item.name)}</span>
+                      <span className="price">({perSqm(item.pricePerSqm)})</span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
 
@@ -270,6 +417,8 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
               />
             </div>
 
+            {formError && <div className="error-message" role="alert">{formError}</div>}
+
             <button
               type="submit"
               className="btn btn-primary"
@@ -282,21 +431,4 @@ export const QuoteRequest: React.FC<QuoteRequestProps> = ({ onNavigate }) => {
       </div>
     </div>
   );
-
-  // Generate notification when booking is created
-  const createBookingNotification = (offer: any, designerName: string) => {
-    const notification = {
-      id: `notif-${Date.now()}`,
-      type: 'booking',
-      title: 'تأكيد الحجز',
-      message: `تم حجزك مع ${designerName}. سيتم التواصل معك قريباً لتأكيد التفاصيل. المبلغ: ${offer.total.toLocaleString()} ج.م.`,
-      read: false,
-      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-      timestamp: Date.now()
-    };
-
-    const existingNotifications = JSON.parse(localStorage.getItem('shattabha-notifications') || '[]');
-    existingNotifications.unshift(notification);
-    localStorage.setItem('shattabha-notifications', JSON.stringify(existingNotifications));
-  };
 };

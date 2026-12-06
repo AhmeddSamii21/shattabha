@@ -3,6 +3,7 @@ import { DESIGNERS } from '../data/designers';
 import { SvgIcon } from '../components/SvgIcon';
 import { CancelModal } from '../components/CancelModal';
 import { POINTS_EVENT_NAME, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, getPointsBalance, getRewardProgress } from '../utils/points';
+import { computeCostBreakdown } from '../utils/costBreakdown';
 import { useI18n } from '../i18n';
 
 const STORAGE_KEY = 'shattabha-bookings';
@@ -23,6 +24,12 @@ interface StoredBooking {
   status?: string;
   phone?: string;
   timestamp?: string;
+  // Calculator inputs captured when the booking was created (BookingForm flow).
+  finishLevel?: string;
+  rooms?: number | string;
+  materialTier?: string;
+  pricePerSqm?: number | string;
+  source?: string;
 }
 
 export interface Booking {
@@ -38,6 +45,11 @@ export interface Booking {
   totalPrice: number;
   phone: string;
   status: string;
+  finishLevel?: string;
+  rooms?: number;
+  materialTier?: string;
+  pricePerSqm?: number;
+  source?: string;
 }
 
 const pickFirstString = (...values: unknown[]): string => {
@@ -63,6 +75,12 @@ const calculateTotalPrice = (item: StoredBooking, designerName: string): number 
   return 0;
 };
 
+const toOptionalNumber = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === '') return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
 const normalizeBooking = (value: unknown, index: number): Booking | null => {
   if (typeof value !== 'object' || value === null) return null;
   const item = value as StoredBooking;
@@ -81,7 +99,12 @@ const normalizeBooking = (value: unknown, index: number): Booking | null => {
     discountAmount: typeof item.discountAmount === 'number' ? item.discountAmount : (item.discountAmount ? Number(item.discountAmount) : 0),
     totalPrice: calculateTotalPrice(item, designerName),
     phone: pickFirstString(item.phone) || 'غير محدد',
-    status: pickFirstString(item.status) || 'مؤكد'
+    status: pickFirstString(item.status) || 'مؤكد',
+    finishLevel: pickFirstString(item.finishLevel) || undefined,
+    rooms: toOptionalNumber(item.rooms),
+    materialTier: pickFirstString(item.materialTier) || undefined,
+    pricePerSqm: toOptionalNumber(item.pricePerSqm),
+    source: pickFirstString(item.source) || undefined
   };
 };
 
@@ -230,6 +253,22 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                   : 0;
               const finalTotal = booking.totalPrice > 0 ? Math.max(0, Math.round(booking.totalPrice - discountAmount)) : 0;
 
+              // The breakdown is only meaningful for bookings that carry the calculator inputs.
+              // It reuses the exact same formula as the detailed cost calculator.
+              const designerRecord = DESIGNERS.find((candidate) => candidate.name === booking.designerName);
+              const pricePerSqm = designerRecord?.pricePerSqm ?? booking.pricePerSqm ?? 0;
+              const hasCalculatorInputs = Boolean(booking.finishLevel || booking.rooms || booking.materialTier);
+              const breakdown =
+                hasCalculatorInputs && pricePerSqm > 0 && Number(booking.area) > 0
+                  ? computeCostBreakdown({
+                      area: booking.area,
+                      pricePerSqm,
+                      finishLevel: booking.finishLevel,
+                      rooms: booking.rooms,
+                      materialTier: booking.materialTier
+                    })
+                  : null;
+
               return (
               <article
                 key={booking.id}
@@ -241,12 +280,12 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                       <SvgIcon name="calendar" className="icon" />
                     </span>
                     <div className="booking-card-title">
-                      <h3>{designer(booking.designerName)}</h3>
+                      <h3>{booking.designerName === 'غير محدد' ? t('غير محدد', 'Not specified') : designer(booking.designerName)}</h3>
                       <div className="booking-meta">
-                        <span className="tag">{style(booking.style)}</span>
+                        <span className="tag">{booking.style === 'غير محدد' ? t('غير محدد', 'Not specified') : style(booking.style)}</span>
                         <span className="area-tag booking-city">
                           <SvgIcon name="map-pin" className="sm-icon" />
-                          {city(booking.city)}
+                          {booking.city === 'غير محدد' ? t('غير محدد', 'Not specified') : city(booking.city)}
                         </span>
                       </div>
                     </div>
@@ -292,27 +331,29 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                           {money(finalTotal)}
                         </span>
                       </div>
-                      <div className="booking-detail">
-                        <span className="booking-detail-label">{t('تفاصيل التكلفة', 'Cost Breakdown')}</span>
-                        <div className="breakdown-details">
-                          <div className="breakdown-row">
-                            <span>{t('تشطيب', 'Finishing')}</span>
-                            <span>{money(booking.totalPrice * 0.5)}</span>
-                          </div>
-                          <div className="breakdown-row">
-                            <span>{t('أثاث', 'Furniture')}</span>
-                            <span>{money(booking.totalPrice * 0.125)}</span>
-                          </div>
-                          <div className="breakdown-row">
-                            <span>{t('إشراف', 'Supervision')}</span>
-                            <span>{money(booking.totalPrice * 0.0625)}</span>
-                          </div>
-                          <div className="breakdown-row">
-                            <span>{t('خامات', 'Materials')}</span>
-                            <span>{money(booking.totalPrice * 0.3125)}</span>
+                      {breakdown && (
+                        <div className="booking-detail">
+                          <span className="booking-detail-label">{t('تفاصيل التكلفة', 'Cost Breakdown')}</span>
+                          <div className="breakdown-details">
+                            <div className="breakdown-row">
+                              <span>{t('تشطيب', 'Finishing')}</span>
+                              <span>{money(breakdown.تشطيب)}</span>
+                            </div>
+                            <div className="breakdown-row">
+                              <span>{t('أثاث', 'Furniture')}</span>
+                              <span>{money(breakdown.أثاث)}</span>
+                            </div>
+                            <div className="breakdown-row">
+                              <span>{t('إشراف', 'Supervision')}</span>
+                              <span>{money(breakdown.إشراف)}</span>
+                            </div>
+                            <div className="breakdown-row">
+                              <span>{t('خامات', 'Materials')}</span>
+                              <span>{money(breakdown.خامات)}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
                     </>
                   ) : (
                     <div className="booking-detail">
@@ -322,7 +363,9 @@ export const MyBookings = ({ onNavigate }: MyBookingsProps) => {
                   )}
                   <div className="booking-detail">
                     <span className="booking-detail-label">{t('رقم الهاتف', 'Phone Number')}</span>
-                    <span className="booking-detail-value">{booking.phone}</span>
+                    <span className="booking-detail-value">
+                      {booking.phone === 'غير محدد' ? t('غير محدد', 'Not specified') : booking.phone}
+                    </span>
                   </div>
                 </div>
 

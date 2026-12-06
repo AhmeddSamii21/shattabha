@@ -5,33 +5,48 @@ interface FurnitureTrackingProps {
   onNavigate: (route: string) => void;
 }
 
+type StageId = 'confirmed' | 'preparation' | 'shipped' | 'transit' | 'delivered';
+
+const STAGE_LABELS: Record<StageId, { ar: string; en: string }> = {
+  confirmed: { ar: 'تم تأكيد الطلب', en: 'Order Confirmed' },
+  preparation: { ar: 'تم التجهيز', en: 'Preparation Complete' },
+  shipped: { ar: 'تم الشحن', en: 'Shipped' },
+  transit: { ar: 'في الطريق', en: 'In Transit' },
+  delivered: { ar: 'تم التسليم', en: 'Delivered' }
+};
+
+const STATUS_LABELS: Record<string, { ar: string; en: string }> = {
+  'in-transit': { ar: 'في الطريق', en: 'In Transit' },
+  delivered: { ar: 'تم التسليم', en: 'Delivered' },
+  processing: { ar: 'قيد التجهيز', en: 'Processing' },
+  pending: { ar: 'قيد الانتظار', en: 'Pending' },
+  cancelled: { ar: 'ملغي', en: 'Cancelled' }
+};
+
+const TIMELINE_STAGES: { id: StageId; completed: boolean; date: string | null }[] = [
+  { id: 'confirmed', completed: true, date: '2026-12-01' },
+  { id: 'preparation', completed: true, date: '2026-12-02' },
+  { id: 'shipped', completed: true, date: '2026-12-03' },
+  { id: 'transit', completed: true, date: '2026-12-04' },
+  { id: 'delivered', completed: false, date: null }
+];
+
+const DEMO_SHIPMENT = {
+  trackingNumber: 'SH-1001',
+  status: 'in-transit',
+  progress: 75,
+  items: {
+    ar: ['طقم أنتريه', 'ترابيزة قهوة', 'ترابيزات جانبية', 'وحدات إضاءة'],
+    en: ['Sofa Set', 'Coffee Table', 'Side Tables', 'Lighting Fixtures']
+  }
+};
+
 export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate }) => {
-  const { furnitureTracking } = useI18n();
+  const { t, num, date, furnitureTracking, isEn } = useI18n();
   const [trackingNumber, setTrackingNumber] = useState('');
-  const [shipment, setShipment] = useState<any>(null);
+  const [shipment, setShipment] = useState<typeof DEMO_SHIPMENT | null>(null);
   const [error, setError] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-
-  // 5-stage timeline stages
-  const timelineStages = [
-    { id: 'confirmed', labelEn: 'Order Confirmed', labelAr: 'تم تأكيد الطلب', completed: true, date: '2026-12-01' },
-    { id: 'preparation', labelEn: 'Preparation Complete', labelAr: 'تم التجهيز', completed: true, date: '2026-12-02' },
-    { id: 'shipped', labelEn: 'Shipped', labelAr: 'تم الشحن', completed: true, date: '2026-12-03' },
-    { id: 'transit', labelEn: 'In Transit', labelAr: 'في الطريق', completed: true, date: '2026-12-04' },
-    { id: 'delivered', labelEn: 'Delivered', labelAr: 'تم التسليم', completed: false, date: null }
-  ];
-
-  // Demo shipment data
-  const demoShipment = {
-    trackingNumber: 'SH-1001',
-    status: 'in-transit',
-    origin: 'Cairo Factory',
-    destination: 'Client\'s Home',
-    estimatedDelivery: '3-5 business days',
-    progress: 75,
-    details: 'Your furniture is currently being loaded and will arrive within 3-5 business days.',
-    items: ['Sofa Set', 'Coffee Table', 'Side Tables', 'Lighting Fixtures']
-  };
 
   const handleTrack = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,9 +56,7 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
     // Simulate API call
     setTimeout(() => {
       if (trackingNumber.trim().toLowerCase() === 'sh-1001') {
-        setShipment(demoShipment);
-      } else if (trackingNumber.trim().toLowerCase() === 'unknown' || !trackingNumber.trim()) {
-        setError(furnitureTracking('notFound'));
+        setShipment(DEMO_SHIPMENT);
       } else {
         setError(furnitureTracking('notFound'));
       }
@@ -51,76 +64,48 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
     }, 1000);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'in-transit':
-      case 'processing':
-        return '#e1251b';
-      case 'delivered':
-        return '#10b981';
-      case 'pending':
-      case 'cancelled':
-        return '#f59e0b';
-      default:
-        return '#6b7280';
-    }
+  const statusLabel = (status: string) => {
+    const labels = STATUS_LABELS[status];
+    if (!labels) return status;
+    return isEn ? labels.en : labels.ar;
   };
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'in-transit':
-        return 'In Transit';
-      case 'delivered':
-        return 'Delivered';
-      case 'processing':
-        return 'Processing';
-      case 'pending':
-        return 'Pending';
-      case 'cancelled':
-        return 'Cancelled';
-      default:
-        return status;
-    }
-  };
+  const stageLabel = (id: StageId) => (isEn ? STAGE_LABELS[id].en : STAGE_LABELS[id].ar);
 
   if (shipment) {
+    const items = isEn ? shipment.items.en : shipment.items.ar;
     return (
       <div className="page-content">
         <div className="container">
           <div className="glass-card">
             <div className="tracking-header">
               <h1>{furnitureTracking('title')}</h1>
-              <p>Tracking Number: {shipment.trackingNumber}</p>
+              <p>{furnitureTracking('trackingNumber')}: {shipment.trackingNumber}</p>
             </div>
 
             <div className="tracking-status">
               <div className="status-indicator">
-                <div
-                  className="status-circle"
-                  style={{
-                    backgroundColor: getStatusColor(shipment.status)
-                  }}
-                >
+                <div className="status-circle">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span className="status-label">{getStatusLabel(shipment.status)}</span>
+                <span className="status-label">{statusLabel(shipment.status)}</span>
               </div>
 
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${shipment.progress}%` }} />
               </div>
-              <p className="progress-text">{shipment.progress}% Complete</p>
+              <p className="progress-text">{t(`${num(shipment.progress)}% مكتمل`, `${num(shipment.progress)}% Complete`)}</p>
             </div>
 
             <div className="tracking-timeline">
-              <h3>Shipment Progress</h3>
+              <h3>{t('مراحل الشحنة', 'Shipment Progress')}</h3>
               <div className="timeline">
-                {timelineStages.map((stage, index) => {
+                {TIMELINE_STAGES.map((stage) => {
                   const isCompleted = stage.completed;
-                  const isCurrent = !isCompleted && index === 3; // Transit is current
-                  const isFuture = !isCompleted && index > 3;
+                  const isCurrent = !isCompleted && stage.id === 'delivered';
+                  const isFuture = !isCompleted && !isCurrent;
 
                   return (
                     <div key={stage.id} className={`timeline-item ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isFuture ? 'future' : ''}`}>
@@ -134,8 +119,8 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
                         )}
                       </div>
                       <div className="timeline-content">
-                        <h4>{furnitureTracking(stage.id)}</h4>
-                        {stage.date && <span className="timeline-date">{stage.date}</span>}
+                        <h4>{stageLabel(stage.id)}</h4>
+                        {stage.date && <span className="timeline-date">{date(stage.date)}</span>}
                       </div>
                     </div>
                   );
@@ -145,25 +130,29 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
 
             <div className="tracking-details">
               <div className="detail-row">
-                <span className="detail-label">Origin</span>
-                <span className="detail-value">{shipment.origin}</span>
+                <span className="detail-label">{furnitureTracking('origin')}</span>
+                <span className="detail-value">{furnitureTracking('demoOrigin')}</span>
               </div>
               <div className="detail-row">
-                <span className="detail-label">Destination</span>
-                <span className="detail-value">{shipment.destination}</span>
+                <span className="detail-label">{furnitureTracking('destination')}</span>
+                <span className="detail-value">{furnitureTracking('demoDestination')}</span>
               </div>
               <div className="detail-row">
-                <span className="detail-label">Estimated Delivery</span>
-                <span className="detail-value">{shipment.estimatedDelivery}</span>
+                <span className="detail-label">{furnitureTracking('estimatedDelivery')}</span>
+                <span className="detail-value">{t('خلال 3-5 أيام عمل', 'Within 3-5 business days')}</span>
               </div>
             </div>
 
             <div className="shipment-items">
-              <h4>Shipment Items</h4>
+              <h4>{t('محتويات الشحنة', 'Shipment Items')}</h4>
               <ul>
-                {shipment.items.map((item: string, index: number) => (
-                  <li key={index}>
-                    <span className="item-check">✓</span>
+                {items.map((item) => (
+                  <li key={item}>
+                    <span className="item-check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" width="14" height="14">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -171,15 +160,15 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
             </div>
 
             <div className="shipment-message">
-              <p>{shipment.details}</p>
+              <p>{furnitureTracking('demoDetails')}</p>
             </div>
 
             <div className="tracking-actions">
               <button className="btn btn-outline" onClick={() => setShipment(null)}>
-                Track Another
+                {t('تتبع شحنة أخرى', 'Track Another')}
               </button>
               <button className="btn btn-primary" onClick={() => onNavigate('/')}>
-                Back to Home
+                {t('العودة للرئيسية', 'Back to Home')}
               </button>
             </div>
           </div>
@@ -209,14 +198,17 @@ export const FurnitureTracking: React.FC<FurnitureTrackingProps> = ({ onNavigate
             </div>
 
             <button type="submit" className="btn btn-primary" disabled={isSearching}>
-              {isSearching ? 'Searching...' : furnitureTracking('track')}
+              {isSearching ? t('جاري البحث...', 'Searching...') : furnitureTracking('track')}
             </button>
           </form>
 
-          {error && <div className="error-message">{error}</div>}
+          {error && <div className="error-message" role="alert">{error}</div>}
 
           <div className="demo-info">
-            <p><strong>Demo:</strong> Enter "SH-1001" to see the demo shipment</p>
+            <p>
+              <strong>{t('تجريبي:', 'Demo:')}</strong>{' '}
+              {t('أدخل "SH-1001" لعرض الشحنة التجريبية', 'Enter "SH-1001" to see the demo shipment')}
+            </p>
           </div>
         </div>
       </div>

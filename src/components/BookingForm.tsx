@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getPointsBalance, REWARD_DISCOUNT_EGP, REWARD_THRESHOLD, persistPoints, POINTS_EVENT_NAME } from '../utils/points';
+import { addNotification } from '../utils/notifications';
 import { useI18n } from '../i18n';
 
 const FINISH_RATES: Record<string, number> = {
@@ -209,6 +210,68 @@ const BookingForm = ({
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new Event(POINTS_EVENT_NAME));
         }
+      }
+
+      // Demo notification (WhatsApp-style text) for the booking or the site visit.
+      const designerLabel = designerName || 'المصمم';
+      const designerLabelEn = designerName || 'the designer';
+      if (isVisit) {
+        addNotification({
+          type: 'visit',
+          titleAr: 'طلب زيارة معاينة مجانية',
+          titleEn: 'Free site visit request',
+          messageAr: [
+            'مرحباً من شطّبها!',
+            `تم استلام طلب زيارة المعاينة المجانية مع ${designerLabel}.`,
+            `رقم الطلب: ${booking.id}`,
+            `التاريخ: ${formData.preferredDate}`,
+            `الوقت: ${formData.visitTime}`,
+            'سيتواصل معك فريقنا قريباً لتأكيد الموعد.'
+          ].join('\n'),
+          messageEn: [
+            'Hello from Shattabha!',
+            `Your free site visit request with ${designerLabelEn} has been received.`,
+            `Request ref: ${booking.id}`,
+            `Date: ${formData.preferredDate}`,
+            `Time: ${formData.visitTime}`,
+            'Our team will contact you soon to confirm the appointment.'
+          ].join('\n')
+        });
+      } else {
+        const finalTotal = Math.max(0, booking.totalPrice - rewardDiscount);
+        addNotification({
+          type: 'booking',
+          titleAr: 'تأكيد الحجز',
+          titleEn: 'Booking Confirmation',
+          messageAr: [
+            'مرحباً من شطّبها!',
+            `تم تأكيد حجزك مع ${designerLabel}.`,
+            `رقم الحجز: ${booking.id}`,
+            `المساحة: ${formData.area} م²`,
+            `الإجمالي: ${booking.totalPrice.toLocaleString('ar-EG')} ج.م`,
+            ...(rewardDiscount > 0
+              ? [
+                  `خصم النقاط: ${rewardDiscount.toLocaleString('ar-EG')} ج.م`,
+                  `الإجمالي النهائي: ${finalTotal.toLocaleString('ar-EG')} ج.م`
+                ]
+              : []),
+            'سيتواصل معك فريقنا قريباً لتأكيد التفاصيل.'
+          ].join('\n'),
+          messageEn: [
+            'Hello from Shattabha!',
+            `Your booking with ${designerLabelEn} is confirmed.`,
+            `Booking ref: ${booking.id}`,
+            `Area: ${formData.area} m²`,
+            `Total: ${booking.totalPrice.toLocaleString('en-US')} EGP`,
+            ...(rewardDiscount > 0
+              ? [
+                  `Points discount: ${rewardDiscount.toLocaleString('en-US')} EGP`,
+                  `Final total: ${finalTotal.toLocaleString('en-US')} EGP`
+                ]
+              : []),
+            'Our team will contact you soon to confirm the details.'
+          ].join('\n')
+        });
       }
 
       setIsSubmitting(false);
