@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n, designerTranslitOf } from '../i18n';
 import { DESIGNERS } from '../data/designers';
 
@@ -20,7 +21,7 @@ const PIN_POSITIONS: Record<string, { x: number; y: number }> = {
 };
 
 export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
-  const { t, num, perSqm, city, designer, designerBio, designerServices, designersMap } = useI18n();
+  const { t, num, perSqm, city, designer, designerBio, designerServices, designersMap, isEn } = useI18n();
   const [selectedDesigner, setSelectedDesigner] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCity, setFilterCity] = useState('');
@@ -107,7 +108,7 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
             }}
           >
             {/* Simplified Cairo Map SVG */}
-            <svg viewBox="0 0 100 100" className="map-svg">
+            <svg viewBox="-7 -7 114 114" className="map-svg">
               {/* Background */}
               <rect x="0" y="0" width="100" height="100" fill="#f7f2f5" />
 
@@ -180,8 +181,8 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {selectedDesigner && (
-        <div className="modal-backdrop" onClick={handleCloseModal} role="dialog" aria-modal="true">
+      {selectedDesigner && typeof document !== 'undefined' && createPortal(
+        <div className="modal-backdrop" dir={isEn ? 'ltr' : 'rtl'} onClick={handleCloseModal} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="modal-close-btn" onClick={handleCloseModal} aria-label={t('إغلاق', 'Close')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -234,7 +235,8 @@ export const DesignersMap: React.FC<DesignersMapProps> = ({ onNavigate }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
