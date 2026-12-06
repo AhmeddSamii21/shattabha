@@ -2935,18 +2935,22 @@ svg { flex-shrink: 0; }
   backdrop-filter: blur(8px);
   z-index: 1000;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .modal-box {
   background: #fff;
   border-radius: 24px;
   max-width: 600px;
   width: 100%;
-  max-height: 90vh;
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   position: relative;
+  margin: auto;
 }
 .modal-header {
   display: flex;
